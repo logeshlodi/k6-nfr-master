@@ -5,31 +5,32 @@
   Real life example of Counter
 */
 
-import { Counter } from 'k6/metrics'
-var myCounter = new Counter('my counter')
-import http from 'k6/http'
-import { sleep } from 'k6'
+import { Counter } from "k6/metrics";
+var myCounter = new Counter("my counter");
+import http from "k6/http";
+import { sleep } from "k6";
 
 export default function () {
-    //myCounter.add(1)
-    //myCounter.add(2)
-    myCounter.add(1)
-    for (var retries = 5; retries > 0; retries--) {
-        let response = http.get('https://run.mocky.io/v3/852a05f3-de78-492e-b8a7-4f373138bae2')
-        if (response.status !== 404)
-        {
-            console.log(`response is not 200 so sleeping for 1 second . retry attempt = ${retries}`)
-            myCounter.add(1)
-            sleep(1)
-        }
-        else
-        {
-            retries = 0
-        }
+  //myCounter.add(1)
+  //myCounter.add(2)
+  myCounter.add(1);
+  for (var retries = 5; retries > 0; retries--) {
+    let response = http.get(
+      "https://run.mocky.io/v3/852a05f3-de78-492e-b8a7-4f373138bae2"
+    );
+    if (response.status !== 404) {
+      console.log(
+        `response is not 200 so sleeping for 1 second . retry attempt = ${retries}`
+      );
+      myCounter.add(1);
+      sleep(1);
+    } else {
+      retries = 0;
     }
+  }
 
-    // lets say you call API used in your peject 
-    /*
+  // lets say you call API used in your project
+  /*
 
     GET API = http://yourapiname/api/v4/getUsers
     Now this API may not provide you response within 1 second, it is bound to take time
@@ -47,7 +48,7 @@ export default function () {
     So here , you can add counter to find out max when it has returned 200 response
 
 
-    lest check explain next session
+    lets check explain next session
 
     */
 }

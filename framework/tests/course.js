@@ -22,15 +22,15 @@ Lets check Postman /  Dev Document
 
 // 1 - Declare import - import * from
 
-import * as courseService from '../utility/courseService.js'
+import * as courseService from "../utility/courseService.js";
 // we need tets data - lets decide this later
 
-import * as testData from '../testdata/testData.js'
+import * as testData from "../testdata/testData.js";
 
 // we need env variables i.e. env.js
-import * as env from '../../env.js'
+import * as env from "../../env.js";
 
-// 2 - Options - VU 
+// 2 - Options - VU
 // Env vairbales
 /*
 Do you want to hard code 10 and 20 here - NO - NEVER
@@ -50,10 +50,10 @@ It is act as common test data
 so lest declare this inside test data
 */
 export let options = {
-    vus: testData.VUS, // in case of errros in importing, variables wont be auto populated
-    duration: testData.DURATION,
-    teardownTimeout: "20s" // if ther is tear down fucntion, it can go to infinite loop due to issues or coding error, so here you define max time whthin whihc teardown should work. In case of failures, function will get timeout
-}
+  vus: testData.VUS, // in case of errros in importing, variables wont be auto populated
+  duration: testData.DURATION,
+  teardownTimeout: "20s", // if ther is tear down fucntion, it can go to infinite loop due to issues or coding error, so here you define max time whthin whihc teardown should work. In case of failures, function will get timeout
+};
 
 // so this is how we can think of creating framework
 
@@ -71,40 +71,46 @@ let token;
 
 // we need envirnment
 if (`${__ENV.ENVIRONMENT}` == env.int) {
-    environment = env.intEnvironment;
-    token = `${__ENV.INT_TOKEN}`
-}
-else if (`${__ENV.ENVIRONMENT}` == env.dev) {
-    environment = env.devEnvironment;
-    token = `${__ENV.DEV_TOKEN}`
+  environment = env.intEnvironment;
+  token = `${__ENV.INT_TOKEN}`;
+} else if (`${__ENV.ENVIRONMENT}` == env.dev) {
+  environment = env.devEnvironment;
+  token = `${__ENV.DEV_TOKEN}`;
 }
 // same for prod or any other environment
 // Now your environment variable contains all the URLs of that environment
 // this is how you can set Token
 // Thats It !::)
 
-
-
 // 4 - Test Life Cycle - SetUp
 export function setUp() {
-    // there is no set up required
+  // there is no set up required
 }
 
 // 5 - Test Life Cycle - Default function - VU Main function
 export default function () {
-    try {
-        // call course workflow
-        console.log(`ENV -> ${environment.SERVER_ENDPOINT}`)
-        let responseBody = courseService.createCourse(`${environment.SERVER_ENDPOINT}`, token);
+  try {
+    // call course workflow
+    console.log(`ENV -> ${environment.SERVER_ENDPOINT}`);
+    let responseBody = courseService.createCourse(
+      `${environment.SERVER_ENDPOINT}`,
+      token
+    );
 
-        courseService.getCourse(environment.SERVER_ENDPOINT, token, responseBody[0].id)
+    courseService.getCourse(
+      environment.SERVER_ENDPOINT,
+      token,
+      responseBody[0].id
+    );
 
-        courseService.deleteCourse(environment.SERVER_ENDPOINT, token, responseBody[0].id)
-
-    }
-    catch (ex) {
-        console.log(`error occurs in execution`)
-    }
+    courseService.deleteCourse(
+      environment.SERVER_ENDPOINT,
+      token,
+      responseBody[0].id
+    );
+  } catch (ex) {
+    console.log(`error occurs in execution`);
+  }
 }
 
 // 6 - Test Life Cycle - teardown - CleanUp if any
@@ -117,11 +123,11 @@ export default function () {
 // soure env.sh will set variables
 // in CI/CD, we dont need to declare anything
 
-// we added more logs, 
+// we added more logs,
 // if there is any defect, we might need corrlation id
 // you can share this id with dev team so that they can track all the logs whihc will help them in resolving defect
 
-// so this is how you will resolve this 
+// so this is how you will resolve this
 // I have not reolved all the issues
 // but now, you will try to resolve the issue
 // I am going to check-in correct version of this code in GIT and you will get this URL in Sessions

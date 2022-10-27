@@ -1,5 +1,5 @@
 /*
-Lets execute samel script
+Lets execute sample script
  k6 run ./tests/15-fixed-rps.js --vus 5 --duration 5s
 
  Can you tellme how many requests will be executed during 5 secodns
@@ -25,16 +25,16 @@ Lets execute samel script
 
  per second only 5 requests
 
- lest execute
+ lets execute
 
  k6 run ./tests/15-fixed-rps.js --vus 5 --duration 5s --rps 5
- How many requsts gets called
+ How many requests gets called
  rps = 5, duration = 5
  5 * 5 = 25 requests
     iterations.................: 25     4.998545/s
 iterations.................: 25     4.999269/s
 
-See ach time it is 25
+So every time it is 25
 its benifit of RPS
 it controls your requests
 
@@ -53,8 +53,8 @@ So this is how you can use RPS
 
 */
 
-import http from 'k6/http'
+import http from "k6/http";
 
-export default function(){
-    http.get('https://run.mocky.io/v3/983af971-096a-4108-b262-d13ce7f46f47');
+export default function () {
+  http.get("https://run.mocky.io/v3/983af971-096a-4108-b262-d13ce7f46f47");
 }

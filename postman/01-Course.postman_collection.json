@@ -17,7 +17,7 @@
 							"    pm.response.to.have.status(200);\r",
 							"    var response = JSON.parse(responseBody);\r",
 							"    console.log(response[0].id)\r",
-							"    postman.setEnvironmentVariable(\"courseId\", response[0].id);\r", 
+							"    postman.setEnvironmentVariable(\"courseId\", response[0].id);\r",
 							"}); "
 						],
 						"type": "text/javascript"

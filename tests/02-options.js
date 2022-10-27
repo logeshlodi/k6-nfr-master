@@ -5,14 +5,13 @@
 
 // lets check built in metrics
 
-
-import http from 'k6/http'
+import http from "k6/http";
 
 export let options = {
-    // Declare configuration
-    vus: 10,
-    duration: '10s' /* 1m2s */
-}
+  // Declare configuration
+  vus: 10,
+  duration: "10s" /* 1m2s */,
+};
 
 // INIT COde
 // Called only once per virtual user
@@ -22,15 +21,15 @@ export let options = {
 // Similar to main function in various languages
 // Entry point for virtual users
 export default function () {
-    // VU code, gets called again and again by VU
-    // CAll get API, Post requests etc.
-    http.get('https://www.google.com/');
-    http.get('https://www.wikipedia.com/');
-    // Auto format document ALT + SHIFT + F
+  // VU code, gets called again and again by VU
+  // CAll get API, Post requests etc.
+  http.get("https://www.google.com/");
+  http.get("https://www.wikipedia.com/");
+  // Auto format document ALT + SHIFT + F
 }
 
-// Lets us execute test with 1 Virtual User 
-// k6 run tests/01-script.js 
+// Lets us execute test with 1 Virtual User
+// k6 run tests/01-script.js
 // Command not found  - because env variable not set, so restart visual studio or machine
 
 // Press tab to auto fill values
@@ -68,7 +67,6 @@ DONE !
 
 */
 
-
 /*
 
 ### Ramp up and Ramp down VU
@@ -79,5 +77,3 @@ Again increase load and lets say 20 users for next 1 minute
 This is called as Ramp up and Ramp down
 
 */
-
-

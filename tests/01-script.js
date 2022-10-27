@@ -3,7 +3,7 @@
 // When 1000s of users call google.com, what will happen
 // Call means get - http.get
 
-import http from 'k6/http'
+import http from "k6/http";
 
 // INIT Code
 // Called only once per virtual user
@@ -13,14 +13,14 @@ import http from 'k6/http'
 // Similar to main function in various languages
 // Entry point for virtual users
 export default function () {
-    // VU code, gets called again and again by VU
-    // CAll get API, Post requests etc.
-    http.get('https://www.google.com/');
-    // Auto format document ALT + SHIFT + F
+  // VU code, gets called again and again by VU
+  // CAll get API, Post requests etc.
+  http.get("https://www.google.com/");
+  // Auto format document ALT + SHIFT + F
 }
 
-// Lets us execute test with 1 Virtual User 
-// k6 run tests/01-script.js 
+// Lets us execute test with 1 Virtual User
+// k6 run tests/01-script.js
 // Command not found  - because env variable not set, so restart visual studio or machine
 
 // Press tab to auto fill values
@@ -52,6 +52,3 @@ k6 run --vus 10 --duration 10s tests/01-script.js
 OPTIONS 
 
 */
-
-
-

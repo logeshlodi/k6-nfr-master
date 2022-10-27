@@ -52,7 +52,7 @@ export default function(){
     errorRate.add(!check1); // !i.e. not 200, body lenght not matched aso add not operator
 
     // Wy we apply not operator
-    // when one of the check gets failed insdie check() call fails, check() retusn false
+    // when one of the check gets failed inside check() call fails, check() retuns false
     // therefore we added NOT i.e. !true
     const check2 = check(response, {
         'body size is 12 bytes :' : (r) => r.body.length == 12,
@@ -63,7 +63,7 @@ export default function(){
     //     http_req_duration..........: avg=146.61ms min=146.61ms med=146.61ms max=146.61ms p(90)=146.61ms p(95)=146.61ms
     //     TREND_Get_Api_Duration.....: avg=146.6175 min=146.6175 med=146.6175 max=146.6175 p(90)=146.6175 p(95)=146.6175
     // both are same
-    // imagine that in a workflow , when you tets multiple APIs inside Single Test Script files, then you neeed trend to find out response of individual API
+    // imagine that in a workflow , when you test multiple APIs inside Single Test Script files, then you need trend to find out response of individual API
     // http duration will provide you cummulative responses
     getApiTrend.add(response.timings.duration)
     getApiTrendWaiting.add(response.timings.waiting)
@@ -71,9 +71,9 @@ export default function(){
 
 
     //we use ===, so along with 200, it also checks for data type i..e number === number, string  === string.
-    //expected and actual data type as weel as vale has to be same
+    //expected and actual data type as well as value has to be same
 
-    // Lets spit check into 2 and verify error rate
+    // Lets split check into 2 and verify error rate
 
 
     // lets add one more API
@@ -88,20 +88,20 @@ export default function(){
 From rate.js, we will send performance result to influxdb
 
 by default influxdb started on http://localhost:8086/
-page not foudn is just an error as index.htl page does not exists
-its for tetsing purpse and product level deployment will very
+page not found is just an error as index.htlm page does not exists
+its for testing purpose and product level deployment will very
 
 
 This is how you can send results to database
 but its hard to interpret
-s we need dashboard
-for thsi we will use Grafana dashboard
-These interactive Graphs can be shared with stakeholders for bette representation
+so we need dashboard
+for this we will use Grafana dashboard
+These interactive Graphs can be shared with stakeholders for better representation
 
 
 Let us see live test execution on Grafana
 Imagine that you set up CI/CD, GIT -> Then stakeholders can see live results on Grafana
-Develoeprs push code, it triggers their UTs, then if UTs pass, then trigger K6 tets and stakeholders will see live results
+Develoeprs push code, it triggers their UTs, then if UTs pass, then trigger K6 test and stakeholders will see live results
 
 This is how you can see live rsults 
 */
@@ -118,5 +118,7 @@ This is how you can see live rsults
     http req duration - cummulative reults of all the API calls made within 06-rate.js tets spec file
 
     // This ishow Trend works
+
+    k6 run 06-rate.js --out influxdb=http://127.0.0.1:8086/myk6database --vus 5 --duration 5s
 
 */

@@ -6,35 +6,35 @@ Test Life Cycles
 
 //1 - Init
 // First init get called, as the name suggest, here you can initilize variables, define options(VU, duration, Thresholds)
-// oad only once
-var counter = 1
+// load only once
+var counter = 1;
 
 // 2- SetUp
 // Called once before load test starts
-export function setup(){
-    console.log(`Inside SetUp - ${counter}`)
-    return "My Name is ABCD"
+export function setup() {
+  console.log(`Inside SetUp - ${counter}`);
+  return "My Name is ABCD";
 }
-
 
 //3 - Default
 // It is main function. Entry point for virtual users, virtual user kepps on calling APIs defined here
 // It is VU code. It gets called till your test is running
 /*
-Whats default function - entry point for VU, similar to main fucntion
-VU executed code in default cuntion
-When code reaches till its last statmenet in default function, VU gets reset/ restart
-In Restart - VU is reset, Cookies gets cleared, TCP connections torn down depending upon configuration
+Whats default function - entry point for VU, similar to main function
+VU executed code in default function
+When code reaches till its last statement in default function, VU gets reset/ restart
+In Restart - VU is reset, Cookies gets cleared, TCP connections tear down depending upon configuration
 */
-export default function(data){
-    console.log(`Inside Default - ${counter} VU=${__VU} ITER=${__ITER} DATA is ${data}`)
-    counter = counter + 1 // First VU reaches here
+export default function (data) {
+  console.log(
+    `Inside Default - ${counter} VU=${__VU} ITER=${__ITER} DATA is ${data}`
+  );
+  counter = counter + 1; // First VU reaches here
 }
 
 //4 - Teardown - gets called one default function is over. it is called only once
-export function teardown(data){
-    console.log(`Inside Teardown - ${counter} DAtA is ${data}`)
-
+export function teardown(data) {
+  console.log(`Inside Teardown - ${counter} DAtA is ${data}`);
 }
 
 /*

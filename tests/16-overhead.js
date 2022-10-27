@@ -1,15 +1,14 @@
 //1 - Init
 // First init get called, as the name suggest, here you can initilize variables, define options(VU, duration, Threaholds)
 // oad only once
-var counter = 1
+var counter = 1;
 
 // 2- SetUp
 // Called once before load test starts
-export function setup(){
-    console.log(`Inside SetUp - ${counter}`)
-    return "My Name is ABCD"
+export function setup() {
+  console.log(`Inside SetUp - ${counter}`);
+  return "My Name is ABCD";
 }
-
 
 //3 - Default
 // It is main function. Entry point for virtual users, virtual user kepps on calling APIs defined here
@@ -20,28 +19,29 @@ VU executed code in default cuntion
 When code reaches till its last statmenet in default function, VU gets reset/ restart
 In Restart - VU is reset, Cookies gets cleared, TCP connections torn down dependign upcon configuration
 */
-export default function(data){
-    console.log(`Inside Default - ${counter} VU=${__VU} ITER=${__ITER} DATA is ${data}`)
-    counter = counter + 1 // First VU reaches here
+export default function (data) {
+  console.log(
+    `Inside Default - ${counter} VU=${__VU} ITER=${__ITER} DATA is ${data}`
+  );
+  counter = counter + 1; // First VU reaches here
 }
 
 //4 - Teardown - gets called one default function is over. it is called only once
-export function teardown(data){
-    console.log(`Inside Teardown - ${counter} DAtA is ${data}`)
-
+export function teardown(data) {
+  console.log(`Inside Teardown - ${counter} DAtA is ${data}`);
 }
 
 /*
 
 How k6 runs - 
-K6 runs your test scripts/ tets cases in seperate VM which we call VU - So seprate VM interally loaded on your machine by K6 are VU
+K6 runs your test scripts/ test cases in seperate VM which we call VU - So seprate VM internally loaded on your machine by K6 are VU
 K6 loops over default function export default function(
     K6 does init, then setup, the default function looping....then finally teardown
 
     install too much or additional NPM packages might add overhead to your scripts
     For example, to generate unique id , you use some node module/ npm packages, some third party libraries
     then it adds overhead to your K6
-    this conversion takes time - might take time... alittile bit overhead of few miliseconds in response time due to this overhead is also too mush and might affect your poeject
+    this conversion takes time - might take time... alittile bit overhead of few miliseconds in response time due to this overhead is also too mush and might affect your project
 
     Each VU is seperate Virtual Machine
     JS code gets loaded insidde those VM
@@ -73,4 +73,3 @@ K6 loops over default function export default function(
     
 
 */
-

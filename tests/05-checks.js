@@ -92,31 +92,33 @@ It ahs some length
 So this is how we can add mutiple checks 
 */
 
-import http from 'k6/http'
+import http from "k6/http";
 
-import {check} from 'k6'
+import { check } from "k6";
 
+export default function () {
+  // this function returns response, so
+  //let response = http.get('https://run.mocky.io/v3/8bb4ece5-9482-4ac1-8706-2cd2ff867ce0')
 
-export default function(){
-    // this function returns response, so
-    //let response = http.get('https://run.mocky.io/v3/8bb4ece5-9482-4ac1-8706-2cd2ff867ce0')
+  //let response = http.get('https://run.mocky.io/v3/8352b5ae-2610-487b-bf3d-909c8f71d399') // returns response
+  // Print logs
+  let response = http.get(
+    "https://run.mocky.io/v3/852a05f3-de78-492e-b8a7-4f373138bae2"
+  );
 
-    //let response = http.get('https://run.mocky.io/v3/8352b5ae-2610-487b-bf3d-909c8f71d399') // returns response
-    // Print logs
-    let response = http.get('https://run.mocky.io/v3/852a05f3-de78-492e-b8a7-4f373138bae2')
+  console.log(
+    `response body length ${response.body.length} for VU= ${__VU} ITERA = ${__ITER}`
+  ); // Virtual user number
 
-    console.log(`response body length ${response.body.length} for VU= ${__VU} ITERA = ${__ITER}`) // Virtual user number
+  const checks = check(response, {
+    "is response status is 404 :": (r) => r.status === 404,
+    // 'body size is 43 bytes :' : (r) => r.body.length == 43,
+  });
+  //we use ===, so along with 200, it also checks for data type i..e number === number, string  === string.
+  //expected and actual data type as weel as value has to be same
 
-    const checks = check(response, {
-        'is response status is 404 :' : (r) => r.status === 404,
-       // 'body size is 43 bytes :' : (r) => r.body.length == 43,
-    })
-    //we use ===, so along with 200, it also checks for data type i..e number === number, string  === string.
-    //expected and actual data type as weel as value has to be same
-
-    let body = JSON.parse(response.body);
-    body.data.forEach(element => {
-        console.log(element.id)
-    });
-
+  let body = JSON.parse(response.body);
+  body.data.forEach((element) => {
+    console.log(element.id);
+  });
 }
