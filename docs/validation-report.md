@@ -63,6 +63,7 @@ account; there is no linter yet.
 | tests/99 | InfluxDB | Comments only | Runnable script, provisioning, Grafana steps | No |
 | New: tests/09, 12, 19, 20, 21, 22, data/ | Learning path | - | New lessons | - |
 | New: docker-compose.yml, monitoring/, scripts/smoke.sh, .github/*, docs/*, community files | Tooling and docs | - | See README | - |
+| New: LICENSE | Licence | No licence, so nobody could legally reuse the code | MIT, plus a README acknowledgement of the CtrlAltSkills course the lessons came from | - |
 
 ## Dependency report
 

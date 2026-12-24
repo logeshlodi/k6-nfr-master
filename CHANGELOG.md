@@ -12,6 +12,7 @@
 - GitLab CI modernized.
 
 ### Added
+- MIT licence and an acknowledgement of the CtrlAltSkills k6 course.
 - Lessons 09 (data-driven), 12 (scenarios and executors), 19 (test types),
   20 (reports), 21 (browser), 22 (TypeScript).
 - GitHub Actions (smoke, Docker image, InfluxDB/Grafana), Dependabot,

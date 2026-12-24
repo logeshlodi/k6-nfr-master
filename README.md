@@ -3,6 +3,7 @@
 [![k6 lessons](https://github.com/logeshlodi/k6-nfr-master/actions/workflows/ci.yml/badge.svg)](https://github.com/logeshlodi/k6-nfr-master/actions/workflows/ci.yml)
 ![k6](https://img.shields.io/badge/k6-v1.8-7d64ff)
 ![target](https://img.shields.io/badge/target-QuickPizza%20(local)-orange)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 A learning repository for non-functional (performance) testing with
 [Grafana k6](https://grafana.com/docs/k6/latest/). It goes step by step from
@@ -30,6 +31,8 @@ application, on your own machine. Nothing on the internet is load tested.
 - [Best practices](#best-practices)
 - [Interview preparation](#interview-preparation)
 - [Future enhancements](#future-enhancements)
+- [Acknowledgements](#acknowledgements)
+- [License](#license)
 
 ## Learning objectives
 
@@ -299,6 +302,23 @@ companies use each approach and when not to.
 - xk6 extensions (for example SQL, Kafka) built with `xk6`
 - Distributed runs with the k6 Operator on Kubernetes
 - Comparing results between runs to catch performance regressions automatically
+
+## Acknowledgements
+
+The original lessons (2022) were written while following the **CtrlAltSkills**
+k6 performance testing course. The course's teaching order, examples and
+explanations shaped `tests/01` to `tests/18`, the Moodle-based framework and
+the Postman lesson. The 2026 modernization rewrote them for k6 v1 and a local
+QuickPizza target and added new lessons; any mistakes are this repository's,
+not the course's.
+
+QuickPizza, the system under test, is Grafana Labs' open-source demo
+application: <https://github.com/grafana/quickpizza>.
+
+## License
+
+[MIT](LICENSE). The licence covers this repository's own code and
+documentation, not third-party tools or the course it credits.
 
 ## Reference
 
