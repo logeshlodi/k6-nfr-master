@@ -1,0 +1,15 @@
+name: New lesson or topic
+description: Suggest a concept the learning path should cover
+labels: [enhancement]
+body:
+  - type: input
+    id: topic
+    attributes:
+      label: Topic
+      placeholder: gRPC load testing
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is it useful (job, interview, project)?
