@@ -1,0 +1,31 @@
+# Changelog
+
+## 2.0.0 - 2026-12-24 - modernization
+
+### Changed
+- k6 v1 (tested with 1.8.3); `loadimpact/k6` image replaced by `grafana/k6`.
+- Every lesson, the framework and the Postman lesson test QuickPizza on
+  localhost instead of third-party sites, dead mocks and a local Moodle.
+- Framework: Moodle course workflow became a QuickPizza rating workflow.
+- Postman lesson uses `@apideck/postman-to-k6`; generated output is no longer committed.
+- `options.ext.loadimpact` replaced by `options.cloud`.
+- GitLab CI modernized.
+
+### Added
+- Lessons 09 (data-driven), 12 (scenarios and executors), 19 (test types),
+  20 (reports), 21 (browser), 22 (TypeScript).
+- GitHub Actions (smoke, Docker image, InfluxDB/Grafana), Dependabot,
+  docker-compose with a monitoring profile, `scripts/smoke.sh`.
+- Documentation: README, learning roadmap, interview questions, enterprise
+  perspective, CI/CD, runner sizing, troubleshooting, migration notes,
+  validation report; community files.
+
+### Fixed
+- Many script bugs; see [docs/migration-notes.md](docs/migration-notes.md).
+
+### Removed
+- `env.sh` with a password and a token; 4.7 MB of vendored Postman libraries.
+
+## 1.0.0 - 2022-10-27
+
+- Original course lessons, Moodle framework and Postman conversion.

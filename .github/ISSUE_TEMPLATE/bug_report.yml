@@ -1,0 +1,27 @@
+name: Lesson does not work
+description: A script fails, gives a wrong result, or the explanation is wrong
+labels: [bug]
+body:
+  - type: input
+    id: file
+    attributes:
+      label: Which file?
+      placeholder: tests/11-threshold.js
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: k6 version and OS
+      placeholder: k6 v1.8.3, Windows 11
+  - type: textarea
+    id: output
+    attributes:
+      label: k6 output (remove any tokens or passwords)
+      render: shell
