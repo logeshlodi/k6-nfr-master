@@ -1,60 +1,50 @@
 /*
-Lets execute sample script
- k6 run ./tests/15-fixed-rps.js --vus 5 --duration 5s
+Lesson 15 - Control the request rate
 
- Can you tellme how many requests will be executed during 5 secodns
- lets execute 
- Total 122 requests
+  k6 run --vus 5 --duration 5s tests/15-fixed-rps.js
 
- I depends upon API response, your laptop/server/vm configuration on which you are executing your tests
+How many requests will that make? You cannot know: it depends on how fast
+the API answers and how fast your machine is. Run it twice and the
+"iterations" count changes (for example 122, then 144).
 
- u dont have any control over it
+Often you need a fixed load instead, for example "5 requests per second":
 
- Now its iterations.................: 144   28.796679/s
- previous 122
- why
- it depends upon how fast response is, how VU gets loaded
+  k6 run --vus 5 --duration 5s --rps 5 tests/15-fixed-rps.js
+  -> about 5 x 5 = 25 requests, every time
 
+--rps is a global cap and still works, but the modern way is an
+arrival-rate executor (shown below with -e MODE=rate):
 
- So many a times, you need to take control of number of requests
- so 
- we will use 
- --rps
- i.e rate per second
- request rate per second
+  k6 run -e MODE=rate tests/15-fixed-rps.js
 
- per second only 5 requests
+constant-arrival-rate starts a new iteration at a fixed rate, no matter how
+slow the responses are. If the API slows down, k6 starts more VUs (up to
+maxVUs) to keep the rate - and warns you when it cannot. With --rps or
+plain VUs, a slow API silently lowers your load (the "coordinated
+omission" problem), which hides exactly the slowdown you want to find.
 
- lets execute
-
- k6 run ./tests/15-fixed-rps.js --vus 5 --duration 5s --rps 5
- How many requests gets called
- rps = 5, duration = 5
- 5 * 5 = 25 requests
-    iterations.................: 25     4.998545/s
-iterations.................: 25     4.999269/s
-
-So every time it is 25
-its benifit of RPS
-it controls your requests
-
-Will it be always 25 ?/
-NO
-If the machine on which you are executing test is very very slow
-OR
-The API https://run.mocky.io/v3/983af971-096a-4108-b262-d13ce7f46f47 you are testing
-returns response late lets say greater than 1 second
-then you wont be able to achieve desireable PRPS
-
-
-So this is how you can use RPS
-
-
-
+Why this changed (2026): mocky.io replaced by local QuickPizza, and the
+arrival-rate scenario added as the recommended approach.
 */
 
 import http from "k6/http";
+import { url } from "../env.js";
+
+const rateScenario = {
+  scenarios: {
+    fixed_rate: {
+      executor: "constant-arrival-rate",
+      rate: 5, // 5 iterations ...
+      timeUnit: "1s", // ... per second
+      duration: "5s",
+      preAllocatedVUs: 5,
+      maxVUs: 20,
+    },
+  },
+};
+
+export const options = __ENV.MODE === "rate" ? rateScenario : {};
 
 export default function () {
-  http.get("https://run.mocky.io/v3/983af971-096a-4108-b262-d13ce7f46f47");
+  http.get(url("/api/get"));
 }

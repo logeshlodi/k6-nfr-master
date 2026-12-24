@@ -1,79 +1,36 @@
-// Write in Java Script
-// Call google.com - https://www.google.com/
-// When 1000s of users call google.com, what will happen
-// Call means get - http.get
-
-// lets check built in metrics
-
-import http from "k6/http";
-
-export let options = {
-  // Declare configuration
-  vus: 10,
-  duration: "10s" /* 1m2s */,
-};
-
-// INIT COde
-// Called only once per virtual user
-// For example intiialize variables
-
-// Main Fucntion where user will be spread
-// Similar to main function in various languages
-// Entry point for virtual users
-export default function () {
-  // VU code, gets called again and again by VU
-  // CAll get API, Post requests etc.
-  http.get("https://www.google.com/");
-  http.get("https://www.wikipedia.com/");
-  // Auto format document ALT + SHIFT + F
-}
-
-// Lets us execute test with 1 Virtual User
-// k6 run tests/01-script.js
-// Command not found  - because env variable not set, so restart visual studio or machine
-
-// Press tab to auto fill values
-
-// test successfully executed
-
-// Later on in upcoming sessions, we will analyse logs
-
-// Test Executed
-
-// DONE !
-
 /*
+Lesson 02 - Options
 
- Add more Virtual USers
-Many users calling lest say google.com, then what will happen ?
-Image multiple parallel while loops
+Instead of typing  k6 run --vus 10 --duration 10s tests/02-options.js
+put the configuration inside the script with "export const options".
+Command-line flags still win over options, which is handy in CI:
+  k6 run --vus 2 --duration 3s tests/02-options.js
 
-Change theme - better visibility while recording
+After the run, read the built-in metrics k6 prints:
+  http_req_duration  - total time of each request (the one you report)
+  http_req_failed    - share of failed requests
+  iterations         - how many times the default function finished
+  vus / vus_max      - active virtual users
 
-10 virtual users will hit the endpoint again and again for 10 seconds
-
-Test executed for 10 second with 10 virtual user load
-
-k6 run --vus 10 --duration 10s tests/01-script.js
-
-/*
-
-OPTIONS
-
-Instead of k6 run --vus 10 --duration 10s tests/01-script.js
-we will configure this inside file
-
-DONE !
-
+Why this changed (2026): google.com and wikipedia.com were replaced by two
+QuickPizza pages on localhost (never load test sites you do not own).
+`export let` became `export const` because options never change at run time.
 */
 
+import http from "k6/http";
+import { url } from "../env.js";
+
+export const options = {
+  vus: 10,
+  duration: "10s", // also valid: "1m2s", "500ms"
+};
+
+export default function () {
+  http.get(url("/"));
+  http.get(url("/api/quotes"));
+}
+
 /*
-
-### Ramp up and Ramp down VU
-Means
-10 users for least say 20 seconds
-Again increase load and lets say 20 users for next 1 minute
-
-This is called as Ramp up and Ramp down
-
+Ramp-up and ramp-down: 10 users for 20 seconds, then 20 users for a minute,
+then back to 0. That is lesson 03 - "stages".
 */

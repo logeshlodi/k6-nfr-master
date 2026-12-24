@@ -1,29 +1,49 @@
---- 
-k6-test-1: 
-  cache: {}
-  image: 
-    entrypoint: 
-      - ""
-    name: loadimpact/k6
-  only: 
-    - master
-  script: 
-    - "k6 run ./tests/01-script.js --vus 5 --duration 5s"
-  stage: test
-  tags: 
-    - gitlab-org-docker
-k6-test-2: 
-  cache: {}
-  image: 
-    entrypoint: 
-      - ""
-    name: loadimpact/k6
-  only: 
-    - master
-  script: 
-    - "k6 run ./tests/02-options.js --vus 5 --duration 5s"
-  stage: test
-  tags: 
-    - gitlab-org-docker
-stages: 
+# GitLab CI version of the pipeline (the lesson "Let's create a Git pipeline").
+# The repository lives on GitHub, where .github/workflows/ci.yml runs the
+# same idea. Keep this file to learn GitLab syntax, or import the repo
+# into GitLab to run it.
+#
+# Why this changed (2026):
+# - loadimpact/k6 became grafana/k6, pinned to a version (no surprise upgrades).
+# - only: [master] is legacy syntax; rules: is the current way.
+# - The jobs load tested google.com. They now test a QuickPizza service
+#   container that starts next to the job.
+# - Two copy-pasted jobs became one template (extends:) - DRY.
+# - The runner tag gitlab-org-docker only exists on gitlab.com shared
+#   runners; leave tags out so any Docker runner can pick the job.
+
+stages:
   - test
+
+variables:
+  K6_NO_USAGE_REPORT: "true"
+  BASE_URL: "http://quickpizza:3333"
+  # Secrets (tokens, passwords) go in Settings > CI/CD > Variables, masked - never in this file.
+
+.k6:
+  stage: test
+  image:
+    name: grafana/k6:1.8.3
+    entrypoint: [""]
+  services:
+    - name: ghcr.io/grafana/quickpizza-local:0.15.32
+      alias: quickpizza
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+
+k6-test-1:
+  extends: .k6
+  script:
+    - k6 run ./tests/01-script.js --vus 5 --duration 5s
+
+k6-test-2:
+  extends: .k6
+  script:
+    - k6 run ./tests/02-options.js --vus 5 --duration 5s
+
+k6-framework:
+  extends: .k6
+  script:
+    - k6 run ./framework/tests/rating.js --vus 5 --duration 10s

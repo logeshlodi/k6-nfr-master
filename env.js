@@ -1,41 +1,52 @@
 /*
-declare environment variables - URls, int dev pro
+Environment configuration - one place for URLs and runtime settings.
 
-Our moodle is hosted on http://127.0.0.1:83
+Lesson: never hard-code URLs, users or tokens inside a test script.
+The same script must run against every environment (local, CI, int ...)
+without a code change. You only change environment variables:
 
-Main servie URL is http://127.0.0.1:83/webservice/rest/server.php
+  k6 run -e ENVIRONMENT=ci tests/01-script.js
+  k6 run -e BASE_URL=http://my-test-server:3333 tests/01-script.js
 
+Why this changed (2026 modernization):
+- The old file pointed at a local Moodle (127.0.0.1:83/84) and at
+  www.moodle.com as "prod". Load testing a real production site you do not
+  own is never OK, so every environment now points at QuickPizza, Grafana's
+  official k6 demo application, which you run on your own machine:
+
+    docker compose up -d        (see docker-compose.yml)
+
+- BASE_URL always wins, so CI or a teammate can point the suite anywhere
+  they are allowed to test without editing this file.
 */
 
-var SERVER_INT_URL = "http://127.0.0.1:83/webservice/rest/server.php";
-var SERVER_DEV_URL = "http://127.0.0.1:84/webservice/rest/server.php"; // ASSUME dev hosted on 84
-var SERVER_PROD_URL = "http://www.moodle.com/webservice/rest/server.php";
-
-// export variables so that it can be used in other JS files
-export let intEnvironment = {
-  SERVER_ENDPOINT: SERVER_INT_URL,
+// Known environments. Add your own team's TEST environments here.
+// Production is deliberately missing: run load tests only where you have permission.
+export const environments = {
+  // QuickPizza on your laptop (docker compose up -d)
+  local: { BASE_URL: "http://localhost:3333" },
+  // QuickPizza as a service container in GitHub Actions / GitLab CI
+  ci: { BASE_URL: "http://localhost:3333" },
+  // Example of a shared test environment - replace with your own URL
+  int: { BASE_URL: "http://quickpizza-int.example.test:3333" },
 };
 
-// DEV URL THAT CAN BE USED INSIDE OTHER JS FILES
-export let devEnvironment = {
-  SERVER_ENDPOINT: SERVER_DEV_URL,
-};
+// Which environment to use: -e ENVIRONMENT=int (default: local)
+export const ENVIRONMENT = __ENV.ENVIRONMENT || "local";
 
-// Prod URL
-export let prodEnvironment = {
-  SERVER_ENDPOINT: SERVER_PROD_URL,
-};
+if (!environments[ENVIRONMENT] && !__ENV.BASE_URL) {
+  throw new Error(
+    `Unknown ENVIRONMENT "${ENVIRONMENT}". Use one of: ${Object.keys(environments).join(", ")} or set BASE_URL.`
+  );
+}
 
-// Now lest declare environment types
-export let int = "int";
+// -e BASE_URL=... overrides the environment table (handy in CI and Docker).
+export const BASE_URL = (__ENV.BASE_URL || environments[ENVIRONMENT].BASE_URL).replace(/\/$/, "");
 
-export let dev = "dev";
+// QuickPizza's public demo token, the same one Grafana uses in its own k6 examples.
+// It is NOT a secret. Real tokens come from environment variables or a secret store,
+// never from a committed file: -e QUICKPIZZA_TOKEN=...
+export const DEMO_TOKEN = __ENV.QUICKPIZZA_TOKEN || "abcdef0123456789";
 
-export let prod = "prod";
-
-// so we declare env.sh and env.js
-// sensitive data
-// easily configurable data at runtime
-// int/dev/prod/prod-int - typs of URL/ Endpoints
-
-// lots of errros... but no logs inside console... so how to resolve this ....
+// Build a full URL from a path: url("/api/names") -> http://localhost:3333/api/names
+export const url = (path) => `${BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;

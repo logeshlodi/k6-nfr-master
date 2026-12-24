@@ -1,0 +1,20 @@
+# Local settings and secrets - copy env.example.sh to env.sh
+env.sh
+.env
+
+# Postman lesson: dependencies and generated output
+node_modules/
+postman/generated/
+
+# k6 output files (summary exports, HTML reports, JSON/CSV results)
+*.summary.json
+results/
+reports/
+
+# Editors and operating systems
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.DS_Store
+Thumbs.db

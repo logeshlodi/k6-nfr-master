@@ -1,75 +1,48 @@
-//1 - Init
-// First init get called, as the name suggest, here you can initilize variables, define options(VU, duration, Threaholds)
-// oad only once
-var counter = 1;
+/*
+Lesson 16 - How k6 runs your script, and why "overhead" matters
 
-// 2- SetUp
-// Called once before load test starts
+k6 runs every virtual user in its own JavaScript runtime (a small, isolated
+VM inside the k6 process - not a separate operating-system VM). For each VU
+it runs init, then the default function in a loop; setup and teardown run
+once. (Life cycle details: lesson 13.)
+
+Why script size matters:
+- Every VU loads its own copy of your script and of every library you
+  import. A big library (for example a full npm package bundled in) is
+  parsed and kept in memory once PER VU.
+- With 20-50 VUs you will not notice. With thousands you see slower start,
+  higher CPU and memory on the load generator, and response times that
+  measure your machine instead of the system under test.
+
+What to do:
+- Prefer k6 built-in modules (k6/http, k6/crypto, k6/encoding ...) and
+  the small jslib.k6.io helpers over large npm packages.
+- Put large test data in a SharedArray (from k6/data) so all VUs share one copy.
+- Estimate realistic VUs from production traffic - do not overestimate.
+- Watch CPU and memory of the load generator during the run (keep CPU
+  below ~80% and at least ~20% memory free), or the results are not valid.
+
+Run it and look at the init and VU numbers:
+  k6 run tests/16-overhead.js
+*/
+
+export const options = {
+  vus: 3,
+  iterations: 6,
+};
+
+let counter = 1; // init code - every VU has its own copy
+
 export function setup() {
-  console.log(`Inside SetUp - ${counter}`);
-  return "My Name is ABCD";
+  console.log(`Inside setup - counter=${counter}`);
+  return { name: "My Name is ABCD" };
 }
 
-//3 - Default
-// It is main function. Entry point for virtual users, virtual user kepps on calling APIs defined here
-// It is VU code. It gets called till your test is running
-/*
-Whats default function - entry point for VU, similar to main fucntion
-VU executed code in default cuntion
-When code reaches till its last statmenet in default function, VU gets reset/ restart
-In Restart - VU is reset, Cookies gets cleared, TCP connections torn down dependign upcon configuration
-*/
 export default function (data) {
-  console.log(
-    `Inside Default - ${counter} VU=${__VU} ITER=${__ITER} DATA is ${data}`
-  );
-  counter = counter + 1; // First VU reaches here
+  console.log(`Inside default - counter=${counter} VU=${__VU} ITER=${__ITER} DATA is ${data.name}`);
+  counter = counter + 1;
 }
 
-//4 - Teardown - gets called one default function is over. it is called only once
 export function teardown(data) {
-  console.log(`Inside Teardown - ${counter} DAtA is ${data}`);
+  console.log(`Inside teardown - counter=${counter} DATA is ${data.name}`);
 }
-
-/*
-
-How k6 runs - 
-K6 runs your test scripts/ test cases in seperate VM which we call VU - So seprate VM internally loaded on your machine by K6 are VU
-K6 loops over default function export default function(
-    K6 does init, then setup, the default function looping....then finally teardown
-
-    install too much or additional NPM packages might add overhead to your scripts
-    For example, to generate unique id , you use some node module/ npm packages, some third party libraries
-    then it adds overhead to your K6
-    this conversion takes time - might take time... alittile bit overhead of few miliseconds in response time due to this overhead is also too mush and might affect your project
-
-    Each VU is seperate Virtual Machine
-    JS code gets loaded insidde those VM
-    Size of JS, Size of Thrd Party libraries might add overhead
-
-    Each JS cripts loaded inside each VM executed seperately for each VU - virrtual user
-
-    For 20-30-50 users, you may not find any issue
-    But but as you keep on increasing load, you will find issues due to this overhead
-
-    For example
-    initial startup time might be higher
-    Execution gets slower
-    response time affects
-    Slow response tim
-    More resoue consumption like CPU, Memory
-
-    So
-    think how many virtual user are realisitcs
-    Do not overstiamte users
-    If you are sure that you need 50 VU only, then just dont try to give too much load
-
-    Test whether your machine can handle load
-    Check CPU, Memoru usable while test execution is on
-    You can check Cloud console for readmade graphs
-
-    THANKS 
-
-    
-
-*/

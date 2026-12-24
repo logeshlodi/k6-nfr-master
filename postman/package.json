@@ -1,0 +1,12 @@
+{
+  "name": "k6-nfr-postman-lesson",
+  "private": true,
+  "description": "Convert the Postman collection into a k6 script (postman-to-k6 lesson).",
+  "scripts": {
+    "convert": "postman-to-k6 01-Ratings.postman_collection.json -e QuickPizza.postman_environment.json -o generated/script.js",
+    "test": "npm run convert && k6 run --iterations 1 generated/script.js"
+  },
+  "devDependencies": {
+    "@apideck/postman-to-k6": "1.14.5"
+  }
+}

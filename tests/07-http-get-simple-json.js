@@ -1,64 +1,38 @@
 /*
+Lesson 07 - Read a JSON response
 
-Parse HTTP Response
-Lets create mock API
+The API returns:
+  { "Message": "Data fetched successfully" }
 
-HTTP API is - https://run.mocky.io/v3/8285c1bb-5d50-481e-bdc0-4115bebcfb9e
+Steps: call the API, check the status, parse the JSON, use a field
+(in a check, in a log, or as input for the next API call).
 
-HTTP HEADER is content-type application/json
-
-
-Retruns Resonse
-{
-"Message" :"Data fetched successfully"
-}
-
+Why this changed (2026): the mocky.io mock is gone. QuickPizza's /api/json
+returns its query parameters as JSON, so it gives back exactly the body
+the old mock returned. response.json() replaces JSON.parse(response.body).
 */
 
 import http from "k6/http";
-
 import { check } from "k6";
+import { url } from "../env.js";
 
 export default function () {
-  var url = "https://run.mocky.io/v3/8285c1bb-5d50-481e-bdc0-4115bebcfb9e";
-
-  var headerParam = {
-    headers: {
-      "Content-Type": "application/json",
-    },
+  const params = {
+    headers: { Accept: "application/json" },
   };
 
-  const response = http.get(url, headerParam);
+  // encodeURIComponent turns spaces and special characters into a valid URL.
+  const message = encodeURIComponent("Data fetched successfully");
+  const response = http.get(url(`/api/json?Message=${message}`), params);
 
-  check(response, {
-    "is status is 200: ": (r) => r.status === 200,
-  });
-  //Lets execute this
+  check(response, { "status is 200": (r) => r.status === 200 });
 
-  //Lest read resonse
-  /*
-{
-"Message" :"Data fetched successfully"
-}
-    */
-
-  // it is JSON
-  let body = JSON.parse(response.body);
-
-  //Print
-  console.log(`respone body is ${JSON.stringify(body)}`);
+  const body = response.json();
+  console.log(`response body is ${JSON.stringify(body)}`);
   console.log(`Message is ${body.Message}`);
 
-  // So now , you can parse JSON response and return value of anything to other APIs
-
-  // this is how you an red response, parse and pass to other APIS or decide if test is passed or fail based upon response
-
-  // Lets check this message inside check()
-
+  // Check a value inside the body. r.json("Message") reads one field directly.
   check(response, {
-    "is Message is Success: ": (r) =>
-      JSON.parse(r.body).Message === "Data fetched successfully",
+    "Message is success": (r) => r.json("Message") === "Data fetched successfully",
   });
-
-  // This is how you can check JSON Body
 }

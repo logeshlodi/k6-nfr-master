@@ -1,54 +1,58 @@
 /*
-  my counter...........: 3   0/s
-  i.e 1 + 2 = 3
+Lesson 17 - Counter
 
-  Real life example of Counter
+A Counter adds up numbers:  my_counter.add(1); my_counter.add(2) -> 3
+
+Real-life example - retry an API that is not ready yet:
+  Requirement: GET /users must return 200. It may need a moment, so
+  call it, and if the status is not 200 wait 1 second and try again,
+  at most 5 times. Count every retry so you can report "how often did
+  the API need a retry?".
+
+The API here is simulated: /api/status/{code} returns whatever status we
+ask for. Each iteration picks the attempt on which the API is "ready"
+(1 to 4); before that it answers 503 (Service Unavailable).
+
+Why this changed (2026):
+- The old loop retried when the status was NOT 404 while its message said
+  "not 200" - the logic and the log disagreed. It now retries on non-200.
+- break replaces "retries = 0" to leave the loop (clearer intent).
+- mocky.io replaced by local QuickPizza.
 */
 
-import { Counter } from "k6/metrics";
-var myCounter = new Counter("my counter");
 import http from "k6/http";
 import { sleep } from "k6";
+import { Counter } from "k6/metrics";
+import { url } from "../env.js";
+
+const retryCounter = new Counter("my_counter");
+
+export const options = {
+  vus: 2,
+  iterations: 6,
+};
+
+// Simulate an API that needs a moment: 503 until the "ready" attempt, then 200.
+const slowToStartApi = (attempt, readyOnAttempt) => url(`/api/status/${attempt < readyOnAttempt ? 503 : 200}`);
 
 export default function () {
-  //myCounter.add(1)
-  //myCounter.add(2)
-  myCounter.add(1);
-  for (var retries = 5; retries > 0; retries--) {
-    let response = http.get(
-      "https://run.mocky.io/v3/852a05f3-de78-492e-b8a7-4f373138bae2"
-    );
-    if (response.status !== 404) {
-      console.log(
-        `response is not 200 so sleeping for 1 second . retry attempt = ${retries}`
-      );
-      myCounter.add(1);
-      sleep(1);
-    } else {
-      retries = 0;
+  const readyOnAttempt = 1 + Math.floor(Math.random() * 4); // 1, 2, 3 or 4
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    const response = http.get(slowToStartApi(attempt, readyOnAttempt), { tags: { name: "GET flaky users" } });
+    if (response.status === 200) {
+      break; // success - stop retrying
     }
+    console.log(`status ${response.status}, not 200 - sleeping 1 second, attempt ${attempt} of 5`);
+    retryCounter.add(1);
+    sleep(1);
   }
-
-  // lets say you call API used in your project
-  /*
-
-    GET API = http://yourapiname/api/v4/getUsers
-    Now this API may not provide you response within 1 second, it is bound to take time
-    
-    Requirement - Verify when above API retuns lets say 200
-    So you decide to call above GET API
-    if response.status != 200
-    then wait for 1 second
-    and call above GET API
-
-    do this for MAX 5 time
-    That is retry calling abobe GET API after every 1 seocnd for MAX 5 times till 
-    you get status code as 200
-
-    So here , you can add counter to find out max when it has returned 200 response
-
-
-    lets check explain next session
-
-    */
 }
+
+/*
+Note the "name" tag above: every URL we build is different, and without a
+name tag each one would become its own entry in the results.
+
+Problem with a Counter here: it is the TOTAL over all VUs and iterations
+(my_counter...: 7). It cannot tell you "the worst iteration needed 5
+attempts". For that use a Trend - see lesson 18.
+*/

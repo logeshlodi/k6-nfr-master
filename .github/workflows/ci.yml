@@ -1,0 +1,74 @@
+# Runs every lesson script against a local QuickPizza container.
+# Why: a learning repo is only useful if every example still works.
+name: k6 lessons
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 1" # every Monday, to catch breaking k6 or QuickPizza releases
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  K6_VERSION: "1.8.3"
+  K6_NO_USAGE_REPORT: "true"
+  ENVIRONMENT: ci
+
+jobs:
+  smoke:
+    name: Smoke run of every script
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      # The system under test runs next to the job - nothing on the internet is load tested.
+      quickpizza:
+        image: ghcr.io/grafana/quickpizza-local:0.15.32
+        ports:
+          - 3333:3333
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: ${{ env.K6_VERSION }}
+
+      - name: Wait for QuickPizza
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:3333/api/names > /dev/null && exit 0
+            sleep 2
+          done
+          echo "QuickPizza did not start" && exit 1
+
+      - name: Lessons and framework
+        run: ./scripts/smoke.sh
+
+      - name: Postman to k6 lesson
+        working-directory: postman
+        run: |
+          npm ci
+          npm run convert
+          ../scripts/smoke.sh postman/generated/script.js
+
+  docker:
+    name: Same test with the k6 Docker image
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start QuickPizza
+        run: docker compose up -d quickpizza
+      - name: Run lesson 02 in the grafana/k6 container
+        run: |
+          for i in $(seq 1 30); do curl -fsS http://localhost:3333/api/names > /dev/null && break; sleep 2; done
+          docker run --rm --network host -v "$PWD:/scripts" -w /scripts \
+            -e K6_NO_USAGE_REPORT=true grafana/k6:${K6_VERSION} \
+            run --vus 2 --duration 5s tests/02-options.js

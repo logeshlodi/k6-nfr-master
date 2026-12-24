@@ -1,50 +1,49 @@
 /*
-Threshold define pass/fail criteria for tests
+Lesson 11 - Thresholds: pass/fail criteria for the whole test
 
-EXAMPLE
-System does not produce more than 1% of errors
-Response time for 95% of APIs/ requests should be below 200 millisecond
-Response time for 99% of requests should be below 400 milliseconds
+Typical non-functional requirements (NFRs):
+  - The system produces less than 1% errors
+  - 95% of requests finish below 200 ms
+  - 99% of requests finish below 400 ms
 
-Lets code !
+Thresholds turn those sentences into code. k6 evaluates them at the end
+(and during the run), marks each one ✓ or ✗, and exits with code 99 when
+any of them is crossed - so CI can block a release.
 
-So, threshold analyse performance metrics defined above
-determine final test result
-mar tets as pass/fail
+Why this changed (2026):
+- Bug fix: the old thresholds were "p(95)<001" and "p(99)<001" (1 ms) while
+  the comment promised 200 ms / 400 ms. They now match the requirement.
+  Want to see a red run? Set p(95)<1 and run again.
+- New: http_req_failed and checks are built-in metrics, so you no longer
+  need a custom Rate for the common case.
+- Metric names should not contain spaces: "failed requests" became
+  "failed_requests" (easier to filter in Grafana/Prometheus).
+- abortOnFail stops a long test early once the error budget is gone.
+- mocky.io replaced by local QuickPizza.
 
+Debug tip: k6 run --http-debug=full tests/11-threshold.js prints every
+request and response (headers and body).
 */
 
 import http from "k6/http";
+import { check } from "k6";
 import { Rate } from "k6/metrics";
+import { url } from "../env.js";
 
-// Declare Ratek6
-const failureRate = new Rate("failed requests");
+const failureRate = new Rate("failed_requests");
 
-// failed requests............: 0.00%  ✓ 0   ✗ 1 --  NO FAILURE
-// All below req satisfied
-export let options = {
+export const options = {
   thresholds: {
-    // Define requriements
-    "failed requests": ["rate<0.1"],
-    http_req_duration: ["p(95)<001", "p(99)<001"], // why http_req_duration /// response must be less than 1 milliseconds
-    //     failed requests............: 0.00%  ✓ 0    ✗ 585 -- all the requests get failed becuase we speciied critera as response must be less than 1 millisecond
-    // this is how you can decide whether test is passed or failed
+    failed_requests: ["rate<0.01"], // custom Rate - less than 1% failed
+    http_req_failed: ["rate<0.01"], // built-in equivalent
+    http_req_duration: ["p(95)<200", "p(99)<400"],
+    checks: [{ threshold: "rate>0.99", abortOnFail: true, delayAbortEval: "5s" }],
   },
 };
 
 export default function () {
-  let res = http.get(
-    "https://run.mocky.io/v3/983af971-096a-4108-b262-d13ce7f46f47"
-  ); // this api retuns 200, so we checked for 200 response code
+  const res = http.get(url("/api/names"));
 
-  // Apply threasholdss
-  failureRate.add(res.status !== 200); // if response is not 200, then fail
-
-  // Lets execute with multiple uer
-
-  // no such URL exists - lets try another one
-
-  // actually i am disconncted from internet so URL err lets try again
-
-  // so use --http-debug=full to get all the logs from API calls
+  failureRate.add(res.status !== 200); // true (1) when the status is not 200
+  check(res, { "status is 200": (r) => r.status === 200 });
 }

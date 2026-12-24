@@ -1,57 +1,50 @@
 /*
-Checks will not fail the whole load test suite
-So we will use Rate along with check
+Lesson 05-1 - Fail the test with a Rate and a threshold
 
-Lets use Rate to fail test suite
+Checks alone never fail a load test. Combine them with a custom Rate metric
+and a threshold to define the pass/fail rule:
 
-Condition - Fail load test if 10% of resuetts gets failed
-For example, 1000 VU call API once
-So in short API gets called 1000 times
-Total 1000 requests
-Failure rate should be less than 10%
-less tha 10% results failed is allowed else please fail the load tests
+  "Fail the load test if 10% or more of the checks fail."
+  1000 VUs call the API once = 1000 requests; at most 99 may fail.
 
+When the rule is broken, k6 prints
+  ERRO[...] thresholds on metrics 'errors' have been crossed
+and exits with code 99 - that is what makes a CI pipeline go red.
 
-ERRO[0001] some thresholds have failed
-100% failure
-we expect max 10%
-but all requests failed
+Why we add !check: check() returns true when every condition passed, so
+errorRate.add(!passed) adds 1 (an error) when the check failed.
 
-THATS IT
+Why this changed (2026): mocky.io replaced by /api/bytes/12 on local
+QuickPizza (it returns exactly 12 bytes), and the unused Trend import
+was removed.
 */
 
-import { Trend } from "k6/metrics";
 import http from "k6/http";
 import { check } from "k6";
-// Imort Rate
 import { Rate } from "k6/metrics";
-// export variable that we will use in test
-export let errorRate = new Rate("errors");
+import { url } from "../env.js";
 
-// define options
-export let options = {
+export const errorRate = new Rate("errors");
+
+export const options = {
   thresholds: {
-    errors: ["rate<0.1"], // i.e. 10% error
+    errors: ["rate<0.1"], // less than 10% errors
   },
 };
 
 export default function () {
-  let response = http.get(
-    "https://run.mocky.io/v3/8352b5ae-2610-487b-bf3d-909c8f71d399"
-  ); // returns response
-  console.log(
-    `response body length ${response.body.length} for VU= ${__VU} ITERA = ${__ITER}`
-  ); // Virtual user number
-  const check1 = check(response, {
-    "is response status is 200 :": (r) => r.status === 200,
-  }); // PASSED
-  errorRate.add(!check1); // !i.e. not 200, body lenght not matched aso add not operator
+  const response = http.get(url("/api/bytes/12"));
+  console.log(`response body length ${response.body.length} for VU=${__VU} ITER=${__ITER}`);
 
-  // Wy we apply not operator
-  // when one of the check gets failed insdie check() call fails, check() retusn false
-  // therefore we added NOT i.e. !true
-  const check2 = check(response, {
-    "body size is 12 bytes :": (r) => r.body.length == 12,
-  });
-  errorRate.add(!check2); // FAILED 50% , 50%
+  const statusOk = check(response, { "status is 200": (r) => r.status === 200 });
+  errorRate.add(!statusOk);
+
+  // response.body is a string for text; /api/bytes returns binary, so ask k6
+  // for the raw bytes to count them correctly.
+  const raw = http.get(url("/api/bytes/12"), { responseType: "binary" });
+  const sizeOk = check(raw, { "body is 12 bytes": (r) => r.body.byteLength === 12 });
+  errorRate.add(!sizeOk);
+
+  // Try it: change 12 to 13 above. Half of the checks fail (50% errors),
+  // the threshold is crossed and k6 exits with code 99.
 }
