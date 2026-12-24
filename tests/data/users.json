@@ -1,0 +1,5 @@
+[
+  { "label": "hungry-student", "maxCaloriesPerSlice": 500, "mustBeVegetarian": false },
+  { "label": "vegetarian-chef", "maxCaloriesPerSlice": 800, "mustBeVegetarian": true },
+  { "label": "night-shift", "maxCaloriesPerSlice": 1000, "mustBeVegetarian": false }
+]

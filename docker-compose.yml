@@ -31,5 +31,7 @@ services:
       # Anonymous admin is for a local learning machine only - never expose this.
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
     depends_on:
       - influxdb
