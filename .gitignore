@@ -8,7 +8,8 @@ postman/generated/
 
 # k6 output files (summary exports, HTML reports, JSON/CSV results)
 *.summary.json
-results/
+results/*
+!results/.gitkeep
 reports/
 
 # Editors and operating systems

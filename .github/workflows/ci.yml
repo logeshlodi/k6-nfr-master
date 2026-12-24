@@ -49,6 +49,11 @@ jobs:
           echo "QuickPizza did not start" && exit 1
 
       - name: Lessons and framework
+        env:
+          REQUIRE_BROWSER: "true"
+          # Ubuntu 24.04 runners block the user namespaces Chrome's sandbox needs,
+          # so Chrome aborts at start. The runner is a throw-away VM, so run it without the sandbox.
+          K6_BROWSER_ARGS: no-sandbox
         run: ./scripts/smoke.sh
 
       - name: Postman to k6 lesson
@@ -72,3 +77,33 @@ jobs:
           docker run --rm --network host -v "$PWD:/scripts" -w /scripts \
             -e K6_NO_USAGE_REPORT=true grafana/k6:${K6_VERSION} \
             run --vus 2 --duration 5s tests/02-options.js
+
+  monitoring:
+    name: Results stream into InfluxDB (lesson 99)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: ${{ env.K6_VERSION }}
+      - name: Start QuickPizza, InfluxDB and Grafana
+        run: docker compose --profile monitoring up -d
+      - name: Wait for the services
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:3333/api/names > /dev/null && curl -fsS http://localhost:8086/ping && break
+            sleep 2
+          done
+      - name: Run lesson 99 with --out influxdb
+        run: k6 run --vus 2 --duration 5s --out influxdb=http://localhost:8086/myk6database tests/99-influxdb.js
+      - name: InfluxDB received the k6 metrics
+        run: |
+          count=$(curl -fsS -G http://localhost:8086/query --data-urlencode db=myk6database \
+            --data-urlencode "q=SELECT count(value) FROM http_reqs" | jq '.results[0].series[0].values[0][1]')
+          echo "http_reqs points: ${count}"
+          test "${count}" -gt 0
+      - name: Grafana has the provisioned data source
+        run: |
+          for i in $(seq 1 30); do curl -fsS http://localhost:3000/api/health > /dev/null && break; sleep 2; done
+          curl -fsS http://localhost:3000/api/datasources/name/k6%20InfluxDB | jq -e '.type == "influxdb"'

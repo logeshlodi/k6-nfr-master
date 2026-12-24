@@ -1,0 +1,10 @@
+# Grafana reads this file at start-up, so the InfluxDB data source exists
+# without clicking through the UI (configuration as code).
+apiVersion: 1
+datasources:
+  - name: k6 InfluxDB
+    type: influxdb
+    access: proxy
+    url: http://influxdb:8086
+    database: myk6database
+    isDefault: true
