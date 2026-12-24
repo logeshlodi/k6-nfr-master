@@ -51,6 +51,9 @@ jobs:
       - name: Lessons and framework
         env:
           REQUIRE_BROWSER: "true"
+          # Ubuntu 24.04 runners block the user namespaces Chrome's sandbox needs,
+          # so Chrome aborts at start. The runner is a throw-away VM, so run it without the sandbox.
+          K6_BROWSER_ARGS: no-sandbox
         run: ./scripts/smoke.sh
 
       - name: Postman to k6 lesson

@@ -17,6 +17,10 @@ Run it (needs Chrome or Chromium installed):
   k6 run tests/21-browser.js
   K6_BROWSER_HEADLESS=false k6 run tests/21-browser.js   # watch the browser
 Set K6_BROWSER_EXECUTABLE_PATH if k6 cannot find your browser.
+Chrome crashes at start in CI or Docker ("signal: aborted")? Ubuntu 24.04
+and many containers block the sandbox Chrome uses. On a throw-away CI
+machine run it without the sandbox: K6_BROWSER_ARGS=no-sandbox
+(the GitHub Actions workflow does this). Keep the sandbox on your laptop.
 
 New in the 2026 modernization. Uses QuickPizza's real web page, which the
 QuickPizza Docker image serves on http://localhost:3333.
