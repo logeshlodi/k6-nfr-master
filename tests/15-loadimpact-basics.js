@@ -1,193 +1,98 @@
 /*
- Basics of loadimpact scripts
+Lesson 15b - Groups, tags and thresholds on them
 
- Groups - 
- Groups are optional
- Allows you to group load test k6 scripts for better visualization
+Groups (optional) - put related requests together, for example "Login"
+  may be two API calls. Groups can be nested. k6 measures each group in
+  the built-in metric group_duration.
 
- Groups can be nested i.e. group inside group
+Tags - labels on requests, checks and metrics. Use them to filter results
+  (in the summary, in Grafana, in Grafana Cloud k6) and to put thresholds
+  on part of the traffic only.
 
+Thresholds on groups and tags - pass/fail one part of the test:
+  "http_req_duration{type:GETAPITAG}": ["p(95)<100"]
+  -> 95% of the requests tagged type=GETAPITAG must take less than 100 ms.
 
- Thresholds on groups ...
- Threasholds - we already discussed this in previous session
- it defines pass/fail criteria for your load tests
- threashold on groups - decide pass/fail criteria for group
+The end-of-test summary shows each threshold sub-metric:
+  http_req_duration...............: avg=3.1ms ...
+    ✓ { type:GETAPITAG }..........: avg=3.0ms ...
+    ✓ { type:GETGROUPSTAG }.......: avg=3.2ms ...
 
- Tags - useful to filter out checks, APIS calls, Thresholds , trend i.e. K6 Entities
- Lets see example
-
-Thresholds on Tags - pass/fail complete load test based upon Tags
-Lets check K6 logs, there is http_request_duration
-
-
+Why this changed (2026):
+- Bug fix: Trend("groupDuration") without "new" throws in k6 v1
+  ("Class constructor ... cannot be invoked without 'new'").
+- The hand-made groupDuration Trend is kept as an exercise, but k6 already
+  records group_duration{group:::groupGetUsers} for you - both are shown.
+- tags moved out of the check map into check()'s third argument.
+- options.ext.loadimpact replaced by options.cloud (see lesson 14).
+- mocky.io replaced by local QuickPizza.
 */
 
 import http from "k6/http";
-import { check, group } from "k6";
+import { check, group, sleep } from "k6";
 import { Rate, Trend } from "k6/metrics";
-// declare vairbale
-export let errorRate = new Rate("errors");
+import { url } from "../env.js";
 
-// declare trend
-let groupDuration = Trend("groupDuration");
+export const errorRate = new Rate("errors");
 
-let getUserApiTrend = Trend("getUserApiTrend");
-let getGroupApiTrend = Trend("getGroupApiTrend");
+const groupDuration = new Trend("groupDuration", true);
+const getUserApiTrend = new Trend("getUserApiTrend", true);
+const getGroupApiTrend = new Trend("getGroupApiTrend", true);
 
-// Lets create Trend and add tag
-
-// Define Options
-export let options = {
+export const options = {
   vus: 20,
-  duration: "60s", // you can also specify duration as '1m' or '1m10s'
-  // Threashold
+  duration: "60s", // also valid: "1m" or "1m10s"
   thresholds: {
-    errors: ["rate<0.1"], // 10% errors,
+    errors: ["rate<0.1"], // less than 10% errors
 
-    "groupDuration{groupName:groupGetUsers}": ["avg < 200", "p(90) < 400"],
-    "groupDuration{groupName:groupGetGroups}": ["avg< 300"],
+    // our own Trend, filtered by the groupName tag we add below
+    "groupDuration{groupName:groupGetUsers}": ["avg<200", "p(90)<400"],
+    "groupDuration{groupName:groupGetGroups}": ["avg<300"],
 
-    // Add Tags - Thresholds
-    "http_req_duration{type:GETAPITAG}": ["p(95)<100"], // duration must be less than 100 miliseocnds 95% of time
+    // the same idea with k6's built-in metric (no extra code needed)
+    "group_duration{group:::groupGetUsers}": ["avg<200"],
 
+    // thresholds on tags
+    "http_req_duration{type:GETAPITAG}": ["p(95)<100"],
     "http_req_duration{type:GETGROUPSTAG}": ["p(95)<100"],
-
-    /*
-http_req_duration................: avg=156.19ms   min=140.62ms med=147.79ms  max=308.19ms p(90)=164.53ms  p(95)=174.36ms
-    ✗ { type:GETAPITAG }.............: avg=162.72ms   min=141.62ms med=148.71ms  max=308.19ms p(90)=173.46ms  p(95)=287.28ms
-    ✗ { type:GETGROUPSTAG }..........: avg=149.1ms    min=140.62ms med=147.2ms   max=164.53ms p(90)=157.65ms  p(95)=162.48ms
-
-        */
-
-    /*
-    groupDuration....................: avg=328.206897 min=142      med=188      max=1159     p(90)=998.6    p(95)=1132
-    ✓ { groupName:groupGetGroups }...: avg=180.37037  min=144      med=187      max=219      p(90)=205.8    p(95)=207
-    ✗ { groupName:groupGetUsers }....: avg=456.967742 min=142      med=192      max=1159     p(90)=1132     p(95)=1141
-        */
-
-    // This is how you can measure group performance and thresholds
-
-    // We need Trend to measure group timing
   },
-
-  ext: {
-    loadimpact: {
-      projectID: 3606636,
-      // Test runs with the same name groups test runs together
-      name: "Learn Loadimpact Basics",
-    },
+  cloud: {
+    name: "Learn Loadimpact Basics", // project ID comes from K6_CLOUD_PROJECT_ID
   },
 };
 
-// define function to measure time
+// Measure a group ourselves (an exercise - group_duration does the same).
 function groupWithMetrics(nameOfGroup, groupFunction) {
-  // start time
-  let start = new Date(); // noe 11.01
-  // call group
-  group(nameOfGroup, groupFunction); // call get APIs
-  let end = new Date(); // Stop date // 11.:10
-
-  // Add Trend timing
-  groupDuration.add(end - start, { groupName: nameOfGroup }); // end -start = 9 second
+  const start = Date.now();
+  group(nameOfGroup, groupFunction);
+  groupDuration.add(Date.now() - start, { groupName: nameOfGroup });
 }
 
-// default main function
 export default function () {
-  // Logically there are 2 APIS - Get Users and Groups
-  // so yo can think of having 2 groups
-  // ____ API 1 __________________ Lets assume that this API returns list of Users
-
+  // API 1 - pretend this returns the list of users
   groupWithMetrics("groupGetUsers", function () {
-    const responseGetUsers = http.get(
-      "https://run.mocky.io/v3/d3cfd6eb-5088-43eb-b27a-0e690d870402",
-      {
-        tags: { type: "GETAPITAG" },
-      }
+    const responseGetUsers = http.get(url("/api/names"), { tags: { type: "GETAPITAG" } });
+    const passed = check(
+      responseGetUsers,
+      { "Get Users status is 200": (r) => r.status === 200 },
+      { type: "GETAPITAG" } // tags for this check
     );
-    // Tag on Checks
-    const checkGetUsers = check(responseGetUsers, {
-      "is response of Get Users is 200 : ": (r) => r.status === 200,
-      tags: {
-        type: "GETAPITAG",
-      },
-    });
-    // Define error rate
-    errorRate.add(!checkGetUsers);
-    //groupDurationTrend.add(responseGetUsers.duration, {groupName: "groupGetUsers"})
-
-    // Add trend
-    getUserApiTrend.add(responseGetUsers.timings.duration, {
-      type: "GETAPITAG",
-    }); // you can give any name but keep it simple, do not add too much filtering, the purpose is that you should be able to easily find out data/ filter out performance data/ metrics
-
-    // You an group multiple APIs inside group
-    // For example Login to system might invole 2 APIS, so you can add them inside group named as Login ...just an example
+    errorRate.add(!passed);
+    // Keep tag names simple: the point is to filter results easily later.
+    getUserApiTrend.add(responseGetUsers.timings.duration, { type: "GETAPITAG" });
   });
 
-  //____ API 2 _____ Lets assume that this API returns list of Groups
+  // API 2 - pretend this returns the list of groups
   groupWithMetrics("groupGetGroups", function () {
-    const responseGetGroups = http.get(
-      "https://run.mocky.io/v3/bb4ac454-8307-46e2-9281-598c9c754121",
-      {
-        tags: { type: "GETGROUPSTAG" },
-      }
+    const responseGetGroups = http.get(url("/api/quotes"), { tags: { type: "GETGROUPSTAG" } });
+    const passed = check(
+      responseGetGroups,
+      { "Get Groups status is 200": (r) => r.status === 200 },
+      { type: "GETGROUPSTAG" }
     );
-    const checkGetGroups = check(responseGetGroups, {
-      "is response of Get Groups is 200 : ": (r) => r.status === 200,
-      tags: {
-        type: "GETGROUPSTAG", // type is customized name of tag, Tag = type, it can be anything
-      },
-    });
-    // Define error rate
-    errorRate.add(!checkGetGroups);
-    getGroupApiTrend.add(responseGetGroups.timings.duration, {
-      type: "GETGROUPSTAG",
-    });
+    errorRate.add(!passed);
+    getGroupApiTrend.add(responseGetGroups.timings.duration, { type: "GETGROUPSTAG" });
   });
+
+  sleep(1);
 }
-
-// Lets set loadimpact
-// This is how you can use loadimpact and execute script to cloud
-// we will see loadimpact dashboard in next session
-
-/*
- group_duration.............: avg=227.09ms min=142.15ms med=150.52ms max=887.66ms p(90)=701.41ms p(95)=818.44ms
-
- group duration metrics gets emitted ....
- contains total time it took to execute that group function
- time take
-*/
-
-// On loadimacpt dashboard there will be better representation using groups
-
-//lets execute without cloud
-
-// inside logs you will not find anything related to tags...on cloud you will be able to filter out tags and vie better test result or better representation of test results
-
-//  http_req_duration................: avg=162.28ms   min=138.74ms med=154.58ms  max=245.33ms p(90)=190.5ms   p(95)=203.39ms
-// you an not see tag
-// Why ?
-
-// Tag os on http_req_duration
-// you measure duration for API
-// so add tag on API
-
-/*
-This is how tags are added on thresholds
-
-http_req_duration................: avg=156.19ms   min=140.62ms med=147.79ms  max=308.19ms p(90)=164.53ms  p(95)=174.36ms
-    ✗ { type:GETAPITAG }.............: avg=162.72ms   min=141.62ms med=148.71ms  max=308.19ms p(90)=173.46ms  p(95)=287.28ms
-    ✗ { type:GETGROUPSTAG }..........: avg=149.1ms    min=140.62ms med=147.2ms   max=164.53ms p(90)=157.65ms  p(95)=162.48ms
-
-*/
-
-/*
-
-we add 
-tags
-groups
-
-now lets execute this with loadimpact for longer duration
-so that we can analyse dashboard in better way
-
-*/

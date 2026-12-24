@@ -1,97 +1,90 @@
 /*
+Lesson 14 - Distribute traffic across regions (Grafana Cloud k6)
 
-Distribute Traffci 
-VUs will call the API or microservice from various regions
-Imagine few users calling API from US
-Few from Japan
-Few from India
+Real users call your API from many places: some from the US, some from
+Japan, some from India. Grafana Cloud k6 (the service that used to be
+called Load Impact / k6 Cloud) can start VUs in several load zones and
+split the traffic between them.
 
-So Lets Code !
+Run it locally (no load zones, the cloud options are ignored):
+  k6 run tests/14-loadimpact.js
 
-Lets execute
+Run it in Grafana Cloud k6 (needs your own free account):
+  k6 cloud login --token <your token>
+  K6_CLOUD_PROJECT_ID=<your project id> k6 cloud run -e BASE_URL=https://quickpizza.grafana.com tests/14-loadimpact.js
+Cloud load generators cannot reach "localhost" on your laptop, so in the
+cloud point BASE_URL at a target that is public AND that you may test.
+quickpizza.grafana.com is Grafana's hosted demo, published for k6 tests.
 
-Lets analyze dashboard in next session
-
-
-Lets execute from Cloud CLI 
+Why this changed (2026):
+- options.ext.loadimpact is deprecated; k6 v1 uses options.cloud.
+- The project ID is no longer hard-coded: k6 reads K6_CLOUD_PROJECT_ID.
+- Load zone fixes: Dublin is amazon:ie:dublin and Mumbai amazon:in:mumbai;
+  the old thresholds said amazon:us:dublin / amazon:us:mumbai, which never
+  match, so those thresholds could never fail.
+- Group thresholds now use the built-in group_duration metric
+  ("group_duration{group:::Login}"); the old file referenced a
+  groupDuration metric it never created (k6 v1 rejects that).
+- tags were written inside the check map (k6 then treats "tags" as a check
+  name). Tags are the third argument: check(res, checks, tags).
+- mocky.io replaced by local QuickPizza.
 */
 
 import http from "k6/http";
-import { check, group } from "k6";
+import { check, group, sleep } from "k6";
 import { Rate, Trend } from "k6/metrics";
-export let errorRate = new Rate("errors");
-let myTrend = new Trend("my_trend");
+import { url } from "../env.js";
 
-export let options = {
+export const errorRate = new Rate("errors");
+const myTrend = new Trend("my_trend", true);
+
+export const options = {
   vus: 30,
   duration: "50s",
   thresholds: {
-    errors: ["rate<0.1"], // i.e. 10% error,
+    errors: ["rate<0.1"], // less than 10% errors
     "http_req_duration{type:API}": ["p(95)<500"],
-    "groupDuration{groupName:Login}": ["avg < 200"],
-    "groupDuration{groupName:GetUsers}": ["avg < 200"],
     "http_req_duration{type:GETAPI}": ["p(95)<500"],
+    "group_duration{group:::Login}": ["avg<200"],
+    "group_duration{group:::GetUsers}": ["avg<200"],
 
-    // lets add thresholds for regions
-    "http_req_duration{load_zone:amazon:us:ashburn}": ["p(95)<500"], // 95% of time/ 95% of requets from region ashburn must have http req duration within 500 milisecodns
-    "http_req_duration{load_zone:amazon:us:dublin}": ["p(95)<200"],
-    "http_req_duration{load_zone:amazon:us:mumbai}": ["p(95)<100"],
-    "http_req_duration{load_zone:amazon:us:tokyo}": ["p(95)<300"],
-    "http_req_duration{load_zone:amazon:us:singapore}": ["p(95)<400"],
+    // Thresholds per region: 95% of requests from that load zone below N ms
+    "http_req_duration{load_zone:amazon:us:ashburn}": ["p(95)<500"],
+    "http_req_duration{load_zone:amazon:ie:dublin}": ["p(95)<200"],
+    "http_req_duration{load_zone:amazon:in:mumbai}": ["p(95)<100"],
+    "http_req_duration{load_zone:amazon:jp:tokyo}": ["p(95)<300"],
+    "http_req_duration{load_zone:amazon:sg:singapore}": ["p(95)<400"],
   },
-  ext: {
-    loadimpact: {
-      projectID: 3498636,
-      // Test runs with the same name groups test runs together
-      name: "LOADIMPACT BASICS",
-      // optional
-
-      // add distributon
-      distribution: {
-        ashburnDistribution: { loadZone: "amazon:us:ashburn", percent: 10 }, // distribution Label is optional, you can provide any user friendly label - 10%
-        dublinDistribution: { loadZone: "amazon:ie:dublin", percent: 10 }, // 50% users will be from Dublin, 50% from ashburn, lets add more regions - 10%
-        mumbaiDistribution: { loadZone: "amazon:in:mumbai", percent: 10 }, // - 10%
-        tokyoDistribution: { loadZone: "amazon:jp:tokyo", percent: 20 }, //20%
-        singaporeDistribution: { loadZone: "amazon:sg:singapore", percent: 50 }, // amazon:sg:singapore its syntax specified by loadimpact // load of 50% of users
-      },
+  cloud: {
+    // Test runs with the same name are grouped together in the cloud app.
+    name: "LOADIMPACT BASICS",
+    // The labels (ashburnDistribution ...) are free text; percentages must add up to 100.
+    distribution: {
+      ashburnDistribution: { loadZone: "amazon:us:ashburn", percent: 10 },
+      dublinDistribution: { loadZone: "amazon:ie:dublin", percent: 10 },
+      mumbaiDistribution: { loadZone: "amazon:in:mumbai", percent: 10 },
+      tokyoDistribution: { loadZone: "amazon:jp:tokyo", percent: 20 },
+      singaporeDistribution: { loadZone: "amazon:sg:singapore", percent: 50 },
     },
   },
 };
 
 export default function () {
   group("Login", function () {
-    const response = http.get(
-      "https://run.mocky.io/v3/8352b5ae-2610-487b-bf3d-909c8f71d399",
-      {
-        tags: { type: "API" },
-      }
-    );
-    const check1 = check(response, {
-      "is response status is 200 :": (r) => r.status === 200,
-      tags: {
-        type: "API",
-      },
-    });
-    errorRate.add(!check1);
+    const response = http.get(url("/api/get"), { tags: { type: "API" } });
+    const passed = check(response, { "Login status is 200": (r) => r.status === 200 }, { type: "API" });
+    errorRate.add(!passed);
     myTrend.add(response.timings.connecting, { type: "API" });
     myTrend.add(response.timings.duration, { type: "API" });
   });
 
   group("GetUsers", function () {
-    const response = http.get(
-      "https://run.mocky.io/v3/852a05f3-de78-492e-b8a7-4f373138bae2",
-      {
-        tags: { type: "GETAPI" },
-      }
-    );
-    const check1 = check(response, {
-      "is response status is 200 :": (r) => r.status === 200,
-      tags: {
-        type: "GETAPI",
-      },
-    });
-    errorRate.add(!check1);
+    const response = http.get(url("/api/names"), { tags: { type: "GETAPI" } });
+    const passed = check(response, { "GetUsers status is 200": (r) => r.status === 200 }, { type: "GETAPI" });
+    errorRate.add(!passed);
     myTrend.add(response.timings.connecting, { type: "GETAPI" });
     myTrend.add(response.timings.duration, { type: "GETAPI" });
   });
+
+  sleep(1);
 }

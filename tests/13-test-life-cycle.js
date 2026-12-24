@@ -1,59 +1,61 @@
 /*
+Lesson 13 - Test life cycle
 
-Test Life Cycles
+1. init     - runs once per VU (plus once to read options). Imports,
+              options, variables, open() of files. No HTTP calls here.
+2. setup    - runs ONCE before the load starts. Good for log in, create
+              test data. Whatever it returns is passed to default/teardown.
+3. default  - the VU code, called again and again for the whole test.
+              When it reaches its last line the iteration ends and the VU
+              starts again. k6 clears the VU's cookies between iterations
+              unless you set the option noCookiesReset: true.
+4. teardown - runs ONCE after the load ends. Clean up test data.
 
+Watch the counter in the output: every VU has its OWN copy of "counter"
+(VUs do not share memory), so you see the same numbers in several VUs,
+and teardown prints 1 because it runs in its own VU.
+
+Why this changed (2026): setup() now does real work (log in once and share
+the token) to show why the stage exists; data is returned as an object.
 */
 
-//1 - Init
-// First init get called, as the name suggest, here you can initilize variables, define options(VU, duration, Thresholds)
-// load only once
-var counter = 1;
+import http from "k6/http";
+import { check } from "k6";
+import { url } from "../env.js";
 
-// 2- SetUp
-// Called once before load test starts
+// 1 - init
+let counter = 1;
+
+export const options = {
+  vus: 3,
+  duration: "3s",
+};
+
+// 2 - setup
 export function setup() {
-  console.log(`Inside SetUp - ${counter}`);
-  return "My Name is ABCD";
-}
-
-//3 - Default
-// It is main function. Entry point for virtual users, virtual user kepps on calling APIs defined here
-// It is VU code. It gets called till your test is running
-/*
-Whats default function - entry point for VU, similar to main function
-VU executed code in default function
-When code reaches till its last statement in default function, VU gets reset/ restart
-In Restart - VU is reset, Cookies gets cleared, TCP connections tear down depending upon configuration
-*/
-export default function (data) {
-  console.log(
-    `Inside Default - ${counter} VU=${__VU} ITER=${__ITER} DATA is ${data}`
+  console.log(`Inside setup - counter=${counter}`);
+  const login = http.post(
+    url("/api/users/token/login"),
+    JSON.stringify({ username: "default", password: "12345678" }), // QuickPizza's public demo user
+    { headers: { "Content-Type": "application/json" } }
   );
-  counter = counter + 1; // First VU reaches here
+  check(login, { "login status is 200": (r) => r.status === 200 });
+  return { token: login.json("token"), startedAt: new Date().toISOString() };
 }
 
-//4 - Teardown - gets called one default function is over. it is called only once
+// 3 - default (VU code)
+export default function (data) {
+  console.log(`Inside default - counter=${counter} VU=${__VU} ITER=${__ITER} token received=${Boolean(data.token)}`);
+  counter = counter + 1;
+}
+
+// 4 - teardown
 export function teardown(data) {
-  console.log(`Inside Teardown - ${counter} DAtA is ${data}`);
+  console.log(`Inside teardown - counter=${counter} test started at ${data.startedAt}`);
 }
 
 /*
-Inside Default - 69 VU=3 ITER=68
-INFO[0003] Inside Default - 66 VU=4 ITER=65
-INFO[0003] Inside Default - 66 VU=8 ITER=65
-INFO[0003] Inside Default - 68 VU=9 ITER=67
-Counter keeps on increasing in default function
-
-
-Inside Teardown - 1
-
-In this way you can return data from set up to default and teardown functions 
-
-Debug K6 scripts
-1 - USe console.log to print results. we already use this
-2 - Use --http-debug full to produce all the logs
-
-Actually I choose wrong script, there are no API calls
-so lets select different script
-
+Debugging k6 scripts:
+1. console.log() - print values (keep it out of big load tests, logs cost CPU)
+2. k6 run --http-debug=full script.js - print every request and response
 */

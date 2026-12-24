@@ -2,6 +2,22 @@
 
 K6 Performance and Stress Testing
 
+## Quick start (2026)
+
+Every script now runs against QuickPizza, Grafana's official k6 demo app,
+on your own machine. Nothing on the internet is load tested.
+
+```bash
+docker compose up -d                       # QuickPizza on http://localhost:3333
+k6 run tests/01-script.js                  # one lesson
+k6 run framework/tests/rating.js           # the framework example
+./scripts/smoke.sh                         # every script for 3 seconds (what CI runs)
+```
+
+Needs k6 v1 (tested with 1.8.3) and Docker. `env.sh` is no longer committed:
+copy `env.example.sh` to `env.sh` for your own settings. The full README
+rewrite comes with the documentation update.
+
 ## Session 1 - Installation
 
 Install K6

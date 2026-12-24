@@ -1,54 +1,35 @@
-// Write in Java Script
-// Call google.com - https://www.google.com/
-// When 1000s of users call google.com, what will happen
-// Call means get - http.get
+/*
+Lesson 01 - Your first k6 script
+
+What happens when thousands of users open the same page at once?
+A k6 script answers that. It is plain JavaScript (ES modules), and every
+virtual user (VU) runs the default function again and again.
+
+Run it:
+  k6 run tests/01-script.js                          # 1 VU, 1 iteration
+  k6 run --vus 10 --duration 10s tests/01-script.js  # 10 VUs for 10 seconds
+
+"k6: command not found"? k6 is not on your PATH yet - restart the terminal
+or your IDE after installing (see Installation in the README).
+
+Why this changed (2026): the old script called https://www.google.com/.
+Never load test a site you do not own - it can break their terms of service
+and get your IP blocked. We use QuickPizza on localhost instead.
+*/
 
 import http from "k6/http";
+import { url } from "../env.js";
 
-// INIT Code
-// Called only once per virtual user
-// For example intiialize variables
+// INIT code: runs once per VU before the test starts.
+// Use it for imports, options and variables - not for HTTP calls.
 
-// Main Function where user will be spread
-// Similar to main function in various languages
-// Entry point for virtual users
+// VU code: the entry point for every virtual user, called in a loop.
 export default function () {
-  // VU code, gets called again and again by VU
-  // CAll get API, Post requests etc.
-  http.get("https://www.google.com/");
-  // Auto format document ALT + SHIFT + F
+  http.get(url("/"));
 }
 
-// Lets us execute test with 1 Virtual User
-// k6 run tests/01-script.js
-// Command not found  - because env variable not set, so restart visual studio or machine
-
-// Press tab to auto fill values
-
-// test successfully executed
-
-// Later on in upcoming sessions, we will analyse logs
-
-// Test Executed
-
-// DONE !
-
 /*
-
- Add more Virtual USers 
-Many users calling lest say google.com, then what will happen ?
-Image multiple parallel while loops
-
-Change theme - better visibility while recording
-
-10 virtual users will hit the endpoint again and again for 10 seconds
-
-Test executed for 10 second with 10 virtual user load
-
-k6 run --vus 10 --duration 10s tests/01-script.js
-
-/*
-
-OPTIONS 
-
+Think of 10 VUs as 10 parallel while-loops, each calling the page as fast as
+it can for the whole duration. Next lesson: put VUs and duration in the
+script itself with "options".
 */
