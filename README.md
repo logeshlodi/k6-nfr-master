@@ -55,7 +55,7 @@ After working through the lessons you can:
 | [k6](https://grafana.com/docs/k6/latest/) | 1.8.3 | Load testing tool, scripts in JavaScript / TypeScript |
 | [QuickPizza](https://github.com/grafana/quickpizza) | 0.15.32 (Docker) | System under test: REST API, web UI, test endpoints |
 | Docker + Docker Compose | current | Runs QuickPizza, InfluxDB and Grafana locally |
-| InfluxDB | 1.8 | Time-series storage for `--out influxdb` (lesson 99) |
+| InfluxDB | 2.10 | Time-series storage for `--out influxdb` (lesson 99), through its InfluxDB 1 API |
 | Grafana | 13.2 | Live dashboards |
 | Node.js + [@apideck/postman-to-k6](https://www.npmjs.com/package/@apideck/postman-to-k6) | Node 22+ / 1.14.5 | Postman collection to k6 converter (postman lesson only) |
 | GitHub Actions / GitLab CI | - | CI pipelines |
@@ -230,7 +230,7 @@ variables or a secret store; see [docs/ci-cd.md](docs/ci-cd.md).
 | JSON summary + JUnit XML | `k6 run tests/20-reports.js` -> `results/` |
 | Live web dashboard | `K6_WEB_DASHBOARD=true k6 run ...` -> <http://localhost:5665> |
 | HTML report file | `K6_WEB_DASHBOARD=true K6_WEB_DASHBOARD_PERIOD=2s K6_WEB_DASHBOARD_EXPORT=results/report.html k6 run tests/20-reports.js` |
-| InfluxDB + Grafana | `docker compose --profile monitoring up -d`, then `k6 run --out influxdb=http://localhost:8086/myk6database tests/99-influxdb.js`, Grafana on <http://localhost:3000> (import dashboard 2587) |
+| InfluxDB + Grafana | `docker compose --profile monitoring up -d`, then `k6 run --out influxdb=http://k6:k6-local-pass@localhost:8086/myk6database tests/99-influxdb.js`, Grafana on <http://localhost:3000> (import dashboard 2587) |
 | Grafana Cloud k6 | `k6 cloud login`, then `k6 cloud run -e BASE_URL=https://quickpizza.grafana.com tests/14-loadimpact.js` |
 
 ## CI/CD

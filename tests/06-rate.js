@@ -18,7 +18,7 @@ timings.duration = total request time (sending + waiting + receiving)
 timings.waiting  = time to first byte (TTFB) - how long the server "thinks"
 
 Send the results to a time-series database for dashboards:
-  k6 run tests/06-rate.js --out influxdb=http://localhost:8086/myk6database
+  k6 run tests/06-rate.js --out influxdb=http://k6:k6-local-pass@localhost:8086/myk6database
 (lesson 99-influxdb has the InfluxDB + Grafana setup.)
 
 Why this changed (2026):
