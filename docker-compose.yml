@@ -15,7 +15,7 @@ services:
     restart: unless-stopped
 
   influxdb:
-    image: influxdb:1.8
+    image: influxdb:2.10
     profiles: [monitoring]
     ports:
       - "8086:8086"
