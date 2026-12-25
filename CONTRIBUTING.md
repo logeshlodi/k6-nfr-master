@@ -15,7 +15,7 @@ Thanks for helping improve this learning repository.
 
 ## Workflow
 
-1. Create a branch from `master`.
+1. Create a branch from `main`.
 2. Make the change and run it: `./scripts/smoke.sh path/to/your-script.js`
 3. Run the whole suite: `./scripts/smoke.sh`
 4. Update the README roadmap table and `CHANGELOG.md` if you add a lesson.
