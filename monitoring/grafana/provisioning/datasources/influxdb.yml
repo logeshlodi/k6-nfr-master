@@ -1,5 +1,7 @@
 # Grafana reads this file at start-up, so the InfluxDB data source exists
 # without clicking through the UI (configuration as code).
+# It queries InfluxDB 2 through its InfluxDB 1 API (InfluxQL), with the local
+# learning login from docker-compose.yml, so dashboard 2587 works unchanged.
 apiVersion: 1
 datasources:
   - name: k6 InfluxDB
@@ -7,4 +9,7 @@ datasources:
     access: proxy
     url: http://influxdb:8086
     database: myk6database
+    user: k6
+    secureJsonData:
+      password: k6-local-pass
     isDefault: true

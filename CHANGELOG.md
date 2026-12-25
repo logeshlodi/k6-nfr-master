@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- Lesson 99 runs on InfluxDB 2.10 (was 1.8) through InfluxDB 2's 1.x API: a first-start script
+  maps database `myk6database` to the bucket and adds the local login `k6`, so k6's built-in
+  `--out influxdb` and Grafana's InfluxQL data source work without a custom k6 build.
+- Grafana 13.4.0.
+
 ## 2.0.0 - 2026-12-24 - modernization
 
 ### Changed

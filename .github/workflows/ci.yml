@@ -90,16 +90,22 @@ jobs:
       - name: Start QuickPizza, InfluxDB and Grafana
         run: docker compose --profile monitoring up -d
       - name: Wait for the services
+        # InfluxDB 2 answers /ping before its first-start script has opened the 1.x API, so wait
+        # until a 1.x query with the k6 login works.
         run: |
-          for i in $(seq 1 30); do
-            curl -fsS http://localhost:3333/api/names > /dev/null && curl -fsS http://localhost:8086/ping && break
+          for i in $(seq 1 45); do
+            curl -fsS http://localhost:3333/api/names > /dev/null \
+              && curl -fsS -u k6:k6-local-pass -G http://localhost:8086/query --data-urlencode db=myk6database \
+                   --data-urlencode "q=SHOW MEASUREMENTS" > /dev/null \
+              && exit 0
             sleep 2
           done
+          docker compose --profile monitoring logs influxdb; exit 1
       - name: Run lesson 99 with --out influxdb
-        run: k6 run --vus 2 --duration 5s --out influxdb=http://localhost:8086/myk6database tests/99-influxdb.js
+        run: k6 run --vus 2 --duration 5s --out influxdb=http://k6:k6-local-pass@localhost:8086/myk6database tests/99-influxdb.js
       - name: InfluxDB received the k6 metrics
         run: |
-          count=$(curl -fsS -G http://localhost:8086/query --data-urlencode db=myk6database \
+          count=$(curl -fsS -u k6:k6-local-pass -G http://localhost:8086/query --data-urlencode db=myk6database \
             --data-urlencode "q=SELECT count(value) FROM http_reqs" | jq '.results[0].series[0].values[0][1]')
           echo "http_reqs points: ${count}"
           test "${count}" -gt 0

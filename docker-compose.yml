@@ -1,7 +1,7 @@
 # Local test targets for every lesson - nothing here talks to the internet.
 #
 #   docker compose up -d                         # QuickPizza on http://localhost:3333
-#   docker compose --profile monitoring up -d    # + InfluxDB 1.8 and Grafana (lesson 99)
+#   docker compose --profile monitoring up -d    # + InfluxDB 2 and Grafana (lesson 99)
 #   docker compose down
 #
 # Why: load tests must hit a system you own or are allowed to test.
@@ -15,12 +15,27 @@ services:
     restart: unless-stopped
 
   influxdb:
-    image: influxdb:1.8
+    image: influxdb:2.10
     profiles: [monitoring]
     ports:
       - "8086:8086"
+    # InfluxDB 2 sets itself up on the first start. The script in monitoring/influxdb then opens
+    # the InfluxDB 1 API (database myk6database, user k6), which k6's built-in --out influxdb
+    # and Grafana's InfluxQL data source use. These logins are for a local learning machine
+    # only - never expose this.
     environment:
-      INFLUXDB_DB: myk6database
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: admin
+      DOCKER_INFLUXDB_INIT_PASSWORD: k6-local-admin
+      DOCKER_INFLUXDB_INIT_ORG: k6
+      DOCKER_INFLUXDB_INIT_BUCKET: myk6database
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: k6-local-token
+      V1_DB_NAME: myk6database
+      V1_RP_NAME: autogen
+      V1_AUTH_USERNAME: k6
+      V1_AUTH_PASSWORD: k6-local-pass
+    volumes:
+      - ./monitoring/influxdb:/docker-entrypoint-initdb.d:ro
 
   grafana:
     image: grafana/grafana:13.4.0

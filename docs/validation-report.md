@@ -72,7 +72,7 @@ account; there is no linter yet.
 | k6 | v0.2x (`loadimpact/k6`) | 1.8.3 (`grafana/k6`) |
 | Postman converter | `postman-to-k6` (deprecated) | `@apideck/postman-to-k6` 1.14.5 |
 | System under test | Local Moodle, mocky.io, google.com | QuickPizza 0.15.32 (container) |
-| InfluxDB / Grafana | unpinned, manual setup | influxdb 1.8, grafana 13.2.9, provisioned |
+| InfluxDB / Grafana | unpinned, manual setup | influxdb 2.10 (1.x API), grafana 13.4.0, provisioned |
 | Removed | 4.7 MB of vendored libraries in `postman/libs` | generated on demand |
 
 Recommended next: `@types/k6` + ESLint for editor checks; xk6 extensions only
