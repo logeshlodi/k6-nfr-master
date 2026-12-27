@@ -43,7 +43,7 @@ export const options = {
 };
 
 export default function () {
-  const res = http.get(url("/api/quotes"));
-  check(res, { "status is 200": (r) => r.status === 200 });
+  const response = http.get(url("/api/quotes"));
+  check(response, { "status is 200": (r) => r.status === 200 });
   sleep(1);
 }

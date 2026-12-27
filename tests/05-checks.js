@@ -13,7 +13,7 @@ the test. k6 counts passes and fails and prints them at the end:
 
 Try it: change 200 to 404 below and run again - the check turns red (0%)
 but the test keeps running. To FAIL the whole run on bad checks you need
-a Rate + threshold (lesson 05-1) or a threshold on "checks" (lesson 11).
+a Rate + threshold (lesson 05b) or a threshold on "checks" (lesson 11).
 
 === compares value AND type: 200 === 200 is true, "200" === 200 is false.
 

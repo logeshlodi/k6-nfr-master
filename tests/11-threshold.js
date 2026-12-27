@@ -42,8 +42,8 @@ export const options = {
 };
 
 export default function () {
-  const res = http.get(url("/api/names"));
+  const response = http.get(url("/api/names"));
 
-  failureRate.add(res.status !== 200); // true (1) when the status is not 200
-  check(res, { "status is 200": (r) => r.status === 200 });
+  failureRate.add(response.status !== 200); // true (1) when the status is not 200
+  check(response, { "status is 200": (r) => r.status === 200 });
 }

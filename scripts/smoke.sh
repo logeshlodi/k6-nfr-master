@@ -2,7 +2,7 @@
 # Run every lesson script for a few seconds and fail on any problem.
 #
 #   ./scripts/smoke.sh                   # all scripts, 2 VUs for 3 seconds each
-#   ./scripts/smoke.sh tests/04-post.js  # only the scripts you name
+#   ./scripts/smoke.sh tests/04-post-and-delete.js  # only the scripts you name
 #
 # Why a wrapper: k6 exits with 0 even when a script throws inside the
 # default function (it logs the error and carries on). In CI that hides

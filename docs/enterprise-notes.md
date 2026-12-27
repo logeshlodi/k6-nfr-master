@@ -32,7 +32,7 @@ not to, and what it costs.
   repository is an example of what goes wrong: it was committed with a
   password and a token, and git history keeps them even after deletion.
 
-## Service layer (framework/utility/ratingService.js)
+## Service layer (framework/utility/rating-service.js)
 
 - **Why**: every API call is written once, with its checks and metrics, and
   reused by many tests (DRY). A changed endpoint is fixed in one place.

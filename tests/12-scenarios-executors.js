@@ -105,16 +105,16 @@ export const options = {
 };
 
 export function browse() {
-  const res = http.get(url("/api/quotes"));
-  check(res, { "quotes status is 200": (r) => r.status === 200 });
+  const response = http.get(url("/api/quotes"));
+  check(response, { "quotes status is 200": (r) => r.status === 200 });
   sleep(1);
 }
 
 export function recommend() {
-  const res = http.post(url("/api/pizza"), JSON.stringify({ maxCaloriesPerSlice: 1000 }), {
+  const response = http.post(url("/api/pizza"), JSON.stringify({ maxCaloriesPerSlice: 1000 }), {
     headers: { "Content-Type": "application/json", Authorization: `token ${DEMO_TOKEN}` },
   });
-  check(res, { "recommendation status is 200": (r) => r.status === 200 });
+  check(response, { "recommendation status is 200": (r) => r.status === 200 });
 }
 
 // default is used when you override the scenarios from the command line (for example --vus 2 --duration 3s)

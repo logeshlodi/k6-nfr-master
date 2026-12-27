@@ -70,7 +70,7 @@ git clone https://github.com/logeshlodi/k6-nfr-master.git
 cd k6-nfr-master
 docker compose up -d                 # QuickPizza on http://localhost:3333
 k6 version                           # k6 v1.x
-k6 run tests/01-script.js            # your first test
+k6 run tests/01-first-script.js      # your first test
 ./scripts/smoke.sh                   # every script for 3 seconds - what CI runs
 ```
 
@@ -82,13 +82,13 @@ Run every command from the repository root.
 ```text
 k6-nfr-master/
 ├── tests/                      # numbered lessons, one concept per file
-│   ├── 01-script.js ... 22-typescript.ts
+│   ├── 01-first-script.js ... 22-typescript.ts
 │   ├── 99-influxdb.js          # stream results to InfluxDB / Grafana
 │   ├── promo.js                # 100-user demo run (local or cloud)
 │   └── data/                   # test data for lesson 09 (JSON, CSV)
 ├── framework/                  # a small reusable framework
-│   ├── testdata/testData.js    # load settings and test data
-│   ├── utility/ratingService.js# one function per API: request + check + metrics
+│   ├── test-data/test-data.js     # load settings and test data
+│   ├── utility/rating-service.js  # one function per API: request + check + metrics
 │   └── tests/rating.js         # the workflow test (create, get, delete)
 ├── postman/                    # Postman collection -> k6 script lesson
 ├── env.js                      # environments and URLs (no secrets)
@@ -109,8 +109,8 @@ flowchart LR
   subgraph Test code
     L[tests/NN-*.js lessons]
     F[framework/tests/rating.js]
-    S[framework/utility/ratingService.js]
-    E[env.js + testData.js]
+    S[framework/utility/rating-service.js]
+    E[env.js + test-data.js]
   end
   F --> S
   L --> E
@@ -126,12 +126,12 @@ flowchart LR
 How a test is built, from the inside out:
 
 1. **env.js** decides *where* (base URL per environment, overridable with `BASE_URL`).
-2. **testData.js** decides *how much* (VUs, duration) and *with what* (data).
-3. **ratingService.js** knows *how to call each API* and records a check, the
+2. **test-data.js** decides *how much* (VUs, duration) and *with what* (data).
+3. **rating-service.js** knows *how to call each API* and records a check, the
    error rate and a Trend for every call.
 4. **rating.js** describes *what a user does* and the pass/fail thresholds.
 
-See [docs/enterprise-perspective.md](docs/enterprise-perspective.md) for why
+See [docs/enterprise-notes.md](docs/enterprise-notes.md) for why
 this layering scales and when it is overkill.
 
 ## Learning roadmap
@@ -141,18 +141,18 @@ the concept, how to run it, and what changed in the 2026 update.
 
 | Step | File | You learn |
 | --- | --- | --- |
-| 1 | `tests/01-script.js` | First script, VUs, iterations, `k6 run --vus --duration` |
+| 1 | `tests/01-first-script.js` | First script, VUs, iterations, `k6 run --vus --duration` |
 | 2 | `tests/02-options.js` | `options`, built-in metrics |
-| 3 | `tests/03-rampupdown.js` | Stages: ramp up and down, think time |
-| 4 | `tests/04-post.js`, `tests/10-post.js` | POST / DELETE with JSON bodies and headers |
+| 3 | `tests/03-ramp-up-down.js` | Stages: ramp up and down, think time |
+| 4 | `tests/04-post-and-delete.js`, `tests/10-post-json-body.js` | POST / DELETE with JSON bodies and headers |
 | 5 | `tests/05-checks.js` | Checks (assertions that do not stop the test) |
-| 6 | `tests/05-1-rate.js`, `tests/06-rate.js` | Rate and Trend metrics, failing a test on errors |
+| 6 | `tests/05b-rate-threshold.js`, `tests/06-rate-and-trend.js` | Rate and Trend metrics, failing a test on errors |
 | 7 | `tests/07-*.js`, `tests/08-*.js` | Parse JSON objects and arrays |
 | 8 | `tests/09-data-driven.js` | Test data from JSON / CSV with `SharedArray` |
 | 9 | `tests/11-threshold.js` | Thresholds as NFRs, `abortOnFail` |
 | 10 | `tests/12-scenarios-executors.js` | Scenarios, all executors, workload models |
 | 11 | `tests/13-test-life-cycle.js`, `tests/16-overhead.js` | init / setup / default / teardown, VU overhead |
-| 12 | `tests/14-loadimpact.js`, `tests/15-loadimpact-basics.js`, `tests/promo.js` | Groups, tags, thresholds on them, Grafana Cloud k6 load zones |
+| 12 | `tests/14-cloud-load-zones.js`, `tests/15b-groups-and-tags.js`, `tests/promo.js` | Groups, tags, thresholds on them, Grafana Cloud k6 load zones |
 | 13 | `tests/15-fixed-rps.js` | Fixed request rate, coordinated omission |
 | 14 | `tests/17-counter.js`, `tests/18-counter-retry.js` | Counter vs Trend, retry logic |
 | 15 | `tests/19-test-types.js` | Smoke, load, stress, spike, soak, breakpoint |
@@ -163,7 +163,7 @@ the concept, how to run it, and what changed in the 2026 update.
 | 20 | `tests/22-typescript.ts` | TypeScript tests |
 | 21 | `.github/workflows/ci.yml`, `.gitlab-ci.yml` | Performance tests in CI/CD |
 | 22 | [docs/runner-sizing.md](docs/runner-sizing.md) | Choosing the machine that generates load |
-| 23 | [docs/interview-questions.md](docs/interview-questions.md) | Interview preparation |
+| 23 | [docs/interview-prep.md](docs/interview-prep.md) | Interview preparation |
 
 The longer version with goals and exercises per step:
 [docs/learning-roadmap.md](docs/learning-roadmap.md).
@@ -175,7 +175,7 @@ The longer version with goals and exercises per step:
 k6 run tests/02-options.js
 
 # change the load from the command line (flags beat options in the script)
-k6 run --vus 10 --duration 30s tests/01-script.js
+k6 run --vus 10 --duration 30s tests/01-first-script.js
 
 # pick a test type or an executor
 k6 run -e TYPE=load tests/19-test-types.js
@@ -231,7 +231,7 @@ variables or a secret store; see [docs/ci-cd.md](docs/ci-cd.md).
 | Live web dashboard | `K6_WEB_DASHBOARD=true k6 run ...` -> <http://localhost:5665> |
 | HTML report file | `K6_WEB_DASHBOARD=true K6_WEB_DASHBOARD_PERIOD=2s K6_WEB_DASHBOARD_EXPORT=results/report.html k6 run tests/20-reports.js` |
 | InfluxDB + Grafana | `docker compose --profile monitoring up -d`, then `k6 run --out influxdb=http://k6:k6-local-pass@localhost:8086/myk6database tests/99-influxdb.js`, Grafana on <http://localhost:3000> (import dashboard 2587) |
-| Grafana Cloud k6 | `k6 cloud login`, then `k6 cloud run -e BASE_URL=https://quickpizza.grafana.com tests/14-loadimpact.js` |
+| Grafana Cloud k6 | `k6 cloud login`, then `k6 cloud run -e BASE_URL=https://quickpizza.grafana.com tests/14-cloud-load-zones.js` |
 
 ## CI/CD
 
@@ -289,10 +289,10 @@ More: [docs/troubleshooting.md](docs/troubleshooting.md).
 
 ## Interview preparation
 
-[docs/interview-questions.md](docs/interview-questions.md) has beginner,
+[docs/interview-prep.md](docs/interview-prep.md) has beginner,
 intermediate and advanced questions with answers for every topic, plus real
 enterprise scenarios, common mistakes, trade-offs and official references.
-[docs/enterprise-perspective.md](docs/enterprise-perspective.md) explains why
+[docs/enterprise-notes.md](docs/enterprise-notes.md) explains why
 companies use each approach and when not to.
 
 ## Future enhancements

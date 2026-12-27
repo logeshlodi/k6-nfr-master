@@ -4,7 +4,7 @@ Lesson 03 - Ramp up and ramp down with stages
 Real traffic does not jump from 0 to 1000 users in one second. Stages move
 the number of VUs gradually towards each "target".
 
-Run it:  k6 run tests/03-rampupdown.js   (total 50 seconds)
+Run it:  k6 run tests/03-ramp-up-down.js   (total 50 seconds)
 
 Why this changed (2026):
 - The old file also set vus: 10 and duration: "1m3s" next to stages.

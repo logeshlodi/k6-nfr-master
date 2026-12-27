@@ -44,8 +44,8 @@ export const options = {
 };
 
 export default function () {
-  const res = http.get(url("/api/quotes"));
-  check(res, { "status is 200": (r) => r.status === 200 });
+  const response = http.get(url("/api/quotes"));
+  check(response, { "status is 200": (r) => r.status === 200 });
   sleep(1);
 }
 
@@ -67,7 +67,7 @@ function junit(data) {
       );
     }
   }
-  const failures = cases.filter((c) => c.includes("<failure")).length;
+  const failures = cases.filter((testCase) => testCase.includes("<failure")).length;
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     `<testsuites><testsuite name="k6 thresholds" tests="${cases.length}" failures="${failures}">`,
@@ -79,15 +79,15 @@ function junit(data) {
 
 // A short console summary: the numbers people ask for first.
 function shortText(data) {
-  const m = data.metrics;
-  const ms = (value) => `${Number(value).toFixed(1)} ms`;
+  const metrics = data.metrics;
+  const formatMs = (value) => `${Number(value).toFixed(1)} ms`;
   return [
     "",
     "=== Summary ===",
-    `requests:      ${m.http_reqs.values.count}`,
-    `failed:        ${(m.http_req_failed.values.rate * 100).toFixed(2)}%`,
-    `p(95) latency: ${ms(m.http_req_duration.values["p(95)"])}`,
-    `checks passed: ${(m.checks.values.rate * 100).toFixed(2)}%`,
+    `requests:      ${metrics.http_reqs.values.count}`,
+    `failed:        ${(metrics.http_req_failed.values.rate * 100).toFixed(2)}%`,
+    `p(95) latency: ${formatMs(metrics.http_req_duration.values["p(95)"])}`,
+    `checks passed: ${(metrics.checks.values.rate * 100).toFixed(2)}%`,
     "",
   ].join("\n");
 }

@@ -3,6 +3,13 @@
 ## Unreleased
 
 ### Changed
+- Shared naming convention across the learning repos: lesson file names say their topic
+  (`01-first-script.js`, `03-ramp-up-down.js`, `04-post-and-delete.js`, `05b-rate-threshold.js`,
+  `06-rate-and-trend.js`, `10-post-json-body.js`, `14-cloud-load-zones.js`, `15b-groups-and-tags.js`);
+  framework files are kebab-case (`framework/test-data/test-data.js`, `framework/utility/rating-service.js`);
+  Postman files lowercase (`01-ratings.postman_collection.json`, `quickpizza.postman_environment.json`);
+  `docs/interview-questions.md` -> `docs/interview-prep.md`, `docs/enterprise-perspective.md` -> `docs/enterprise-notes.md`;
+  short variables (`res`, `m`, `ms`, `c`) renamed. Same scripts, checks and thresholds; CI runs the same set.
 - Lesson 99 runs on InfluxDB 2.10 (was 1.8) through InfluxDB 2's 1.x API: a first-start script
   maps database `myk6database` to the bucket and adds the local login `k6`, so k6's built-in
   `--out influxdb` and Grafana's InfluxQL data source work without a custom k6 build.

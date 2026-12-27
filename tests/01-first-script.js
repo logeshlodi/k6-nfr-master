@@ -6,8 +6,8 @@ A k6 script answers that. It is plain JavaScript (ES modules), and every
 virtual user (VU) runs the default function again and again.
 
 Run it:
-  k6 run tests/01-script.js                          # 1 VU, 1 iteration
-  k6 run --vus 10 --duration 10s tests/01-script.js  # 10 VUs for 10 seconds
+  k6 run tests/01-first-script.js                          # 1 VU, 1 iteration
+  k6 run --vus 10 --duration 10s tests/01-first-script.js  # 10 VUs for 10 seconds
 
 "k6: command not found"? k6 is not on your PATH yet - restart the terminal
 or your IDE after installing (see Installation in the README).
