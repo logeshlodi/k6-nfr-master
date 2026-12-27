@@ -36,7 +36,7 @@ variables:
 k6-test-1:
   extends: .k6
   script:
-    - k6 run ./tests/01-script.js --vus 5 --duration 5s
+    - k6 run ./tests/01-first-script.js --vus 5 --duration 5s
 
 k6-test-2:
   extends: .k6

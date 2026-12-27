@@ -1,5 +1,5 @@
 /*
-Lesson 05-1 - Fail the test with a Rate and a threshold
+Lesson 05b - Fail the test with a Rate and a threshold
 
 Checks alone never fail a load test. Combine them with a custom Rate metric
 and a threshold to define the pass/fail rule:

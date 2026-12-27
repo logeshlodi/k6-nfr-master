@@ -2,10 +2,10 @@
 Framework test - a create / get / delete workflow on one API
 
 A small framework keeps every part in its own place:
-  env.js                          - environments and URLs (no secrets)
-  framework/testdata/testData.js  - load settings and test data
-  framework/utility/*Service.js   - one reusable function per API
-  framework/tests/*.js            - the test: options + life cycle + workflow
+  env.js                            - environments and URLs (no secrets)
+  framework/test-data/test-data.js  - load settings and test data
+  framework/utility/*-service.js    - one reusable function per API
+  framework/tests/*.js              - the test: options + life cycle + workflow
 
 Run it:
   docker compose up -d                       # start QuickPizza
@@ -28,8 +28,8 @@ Why this changed (2026):
 */
 
 // 1 - imports
-import * as ratingService from "../utility/ratingService.js";
-import * as testData from "../testdata/testData.js";
+import * as ratingService from "../utility/rating-service.js";
+import * as testData from "../test-data/test-data.js";
 import { BASE_URL, ENVIRONMENT } from "../../env.js";
 
 // 2 - options: load comes from test data (shared by all tests), not hard-coded here

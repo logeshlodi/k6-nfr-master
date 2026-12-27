@@ -5,8 +5,8 @@ Lesson: never hard-code URLs, users or tokens inside a test script.
 The same script must run against every environment (local, CI, int ...)
 without a code change. You only change environment variables:
 
-  k6 run -e ENVIRONMENT=ci tests/01-script.js
-  k6 run -e BASE_URL=http://my-test-server:3333 tests/01-script.js
+  k6 run -e ENVIRONMENT=ci tests/01-first-script.js
+  k6 run -e BASE_URL=http://my-test-server:3333 tests/01-first-script.js
 
 Why this changed (2026 modernization):
 - The old file pointed at a local Moodle (127.0.0.1:83/84) and at

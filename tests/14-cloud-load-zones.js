@@ -7,11 +7,11 @@ called Load Impact / k6 Cloud) can start VUs in several load zones and
 split the traffic between them.
 
 Run it locally (no load zones, the cloud options are ignored):
-  k6 run tests/14-loadimpact.js
+  k6 run tests/14-cloud-load-zones.js
 
 Run it in Grafana Cloud k6 (needs your own free account):
   k6 cloud login --token <your token>
-  K6_CLOUD_PROJECT_ID=<your project id> k6 cloud run -e BASE_URL=https://quickpizza.grafana.com tests/14-loadimpact.js
+  K6_CLOUD_PROJECT_ID=<your project id> k6 cloud run -e BASE_URL=https://quickpizza.grafana.com tests/14-cloud-load-zones.js
 Cloud load generators cannot reach "localhost" on your laptop, so in the
 cloud point BASE_URL at a target that is public AND that you may test.
 quickpizza.grafana.com is Grafana's hosted demo, published for k6 tests.
@@ -26,7 +26,7 @@ Why this changed (2026):
   ("group_duration{group:::Login}"); the old file referenced a
   groupDuration metric it never created (k6 v1 rejects that).
 - tags were written inside the check map (k6 then treats "tags" as a check
-  name). Tags are the third argument: check(res, checks, tags).
+  name). Tags are the third argument: check(response, checks, tags).
 - mocky.io replaced by local QuickPizza.
 */
 

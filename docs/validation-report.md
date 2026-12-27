@@ -27,7 +27,7 @@ account; there is no linter yet.
 | tests/01 ... 08, 10, 11, 13, 16, 99, promo | ✓ | ✓ | |
 | tests/09-data-driven.js | ✓ | ✓ | New |
 | tests/12-scenarios-executors.js | ✓ | ✓ | Mixed workload, `shared-iterations` and `ramping-arrival-rate` also run by hand |
-| tests/14-loadimpact.js, 15-loadimpact-basics.js | ✓ | ✓ | Local runs; cloud distribution not run (needs an account) |
+| tests/14-cloud-load-zones.js, 15-loadimpact-basics.js | ✓ | ✓ | Local runs; cloud distribution not run (needs an account) |
 | tests/15-fixed-rps.js | ✓ | ✓ | `-e MODE=rate` gave exactly 25 iterations in 5 s |
 | tests/17, 18 (retry) | ✓ | ✓ | Deterministic: the simulated API is always ready within 4 attempts |
 | tests/19-test-types.js | ✓ | ✓ | smoke in CI; breakpoint started and ramped correctly by hand |
@@ -47,13 +47,13 @@ account; there is no linter yet.
 | env.js | Environments | Moodle on 127.0.0.1, moodle.com as prod | local/ci/int + `BASE_URL`, `url()` helper, no prod | Yes (exports) |
 | env.sh | Secrets / runtime values | Committed password and token | Removed; env.example.sh and .env.example | Yes |
 | .gitlab-ci.yml | Pipeline | Old image, `only:`, load tested google.com, duplicated jobs | grafana/k6, rules, service, template | No |
-| framework/testdata/testData.js | Load settings | `"undefined"` when unset | Numbers with defaults, test data | No |
+| framework/test-data/test-data.js | Load settings | `"undefined"` when unset | Numbers with defaults, test data | No |
 | framework/tests/course.js -> rating.js | Workflow test | Moodle only, `setUp` never called, errors swallowed | QuickPizza ratings, `setup()` login, thresholds | Yes (path) |
-| framework/utility/courseService.js -> ratingService.js | Service layer | Token in URLs and logs, `JSOn` typo, `"undefined"` random strings | Header auth, safe JSON, name tags, debug switch | Yes (path) |
+| framework/utility/courseService.js -> rating-service.js | Service layer | Token in URLs and logs, `JSOn` typo, `"undefined"` random strings | Header auth, safe JSON, name tags, debug switch | Yes (path) |
 | postman/* | Postman lesson | Deprecated converter, real token, 5 MB generated code committed | New collection, pinned converter, generated output ignored | Yes (files) |
 | tests/01-03 | Basics | Third-party sites, stages mixed with vus/duration | Local target, think time, fixes | No |
 | tests/04, 10 | POST/DELETE | Wrong argument order (10), dead mocks | Echo endpoints, checks | No |
-| tests/05-checks, 05-1, 06 | Checks, Rate, Trend | Dead mocks, crash on `body.data`, TypeError | Local endpoints, binary byte count, timing fix | No |
+| tests/05-checks, 05b, 06 | Checks, Rate, Trend | Dead mocks, crash on `body.data`, TypeError | Local endpoints, binary byte count, timing fix | No |
 | tests/07, 08 | JSON parsing | Dead mocks with made-up personal data | `/api/json`, `/api/names`, nested pizza JSON | No |
 | tests/11 | Thresholds | 1 ms thresholds, metric name with a space | Real NFRs, built-in metrics, `abortOnFail` | Metric renamed |
 | tests/13, 16 | Life cycle, overhead | Duplicate files, inaccurate "separate VM" wording | Real setup work, corrected explanation | No |

@@ -11,14 +11,14 @@ When one workflow calls several APIs you want the timing of each one:
   TREND_Quotes_Api_Duration...: avg=3.2ms  ...  <- only /api/quotes
   http_req_duration...........: avg=3.6ms  ...  <- both together
 
-(A modern alternative is a tag per request, see lesson 15-loadimpact-basics,
+(A modern alternative is a tag per request, see lesson 15b-groups-and-tags,
 and the "name" tag k6 adds for you.)
 
 timings.duration = total request time (sending + waiting + receiving)
 timings.waiting  = time to first byte (TTFB) - how long the server "thinks"
 
 Send the results to a time-series database for dashboards:
-  k6 run tests/06-rate.js --out influxdb=http://k6:k6-local-pass@localhost:8086/myk6database
+  k6 run tests/06-rate-and-trend.js --out influxdb=http://k6:k6-local-pass@localhost:8086/myk6database
 (lesson 99-influxdb has the InfluxDB + Grafana setup.)
 
 Why this changed (2026):

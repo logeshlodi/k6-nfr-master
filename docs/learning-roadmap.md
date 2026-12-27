@@ -6,7 +6,7 @@ how the concepts stick. Start QuickPizza first: `docker compose up -d`.
 
 ## Stage 1 - Foundations
 
-**1. Installation and first script** - `tests/01-script.js`
+**1. Installation and first script** - `tests/01-first-script.js`
 Goal: install k6, run a script, read the summary.
 Exercise: run with `--vus 10 --duration 10s`. How many iterations did you get?
 Run it again - why is the number different?
@@ -15,12 +15,12 @@ Run it again - why is the number different?
 Goal: configuration in the script; built-in metrics.
 Exercise: override the options with `--vus 2`. Which wins, the flag or the script?
 
-**3. Stages** - `tests/03-rampupdown.js`
+**3. Stages** - `tests/03-ramp-up-down.js`
 Goal: ramp up and down; think time.
 Exercise: remove `sleep(1)` and compare `http_reqs`. What does that tell you
 about tests without think time?
 
-**4. Requests with bodies** - `tests/04-post.js`, `tests/10-post.js`
+**4. Requests with bodies** - `tests/04-post-and-delete.js`, `tests/10-post-json-body.js`
 Goal: POST/DELETE, headers, JSON bodies, argument order.
 Exercise: swap the body and params arguments and see what the server echoes.
 
@@ -29,8 +29,8 @@ Exercise: swap the body and params arguments and see what the server echoes.
 **5. Checks** - `tests/05-checks.js`
 Exercise: make a check fail on purpose. Does the run fail? Why not?
 
-**6. Rate and Trend** - `tests/05-1-rate.js`, `tests/06-rate.js`
-Exercise: change the byte count in lesson 05-1 to 13 and watch the threshold
+**6. Rate and Trend** - `tests/05b-rate-threshold.js`, `tests/06-rate-and-trend.js`
+Exercise: change the byte count in lesson 05b to 13 and watch the threshold
 cross and the exit code (`echo $?`).
 
 **7. Parsing responses** - `tests/07-http-get-simple-json.js`, `tests/08-http-get-parse-array.js`
@@ -63,7 +63,7 @@ Exercise: run `TYPE=spike` with the web dashboard open
 Exercise: move the login from `setup()` to the default function. What changes
 in the number of requests?
 
-**14. Groups and tags** - `tests/15-loadimpact-basics.js`, `tests/14-loadimpact.js`
+**14. Groups and tags** - `tests/15b-groups-and-tags.js`, `tests/14-cloud-load-zones.js`
 Exercise: add a third group with its own threshold.
 
 **15. Counter vs Trend, retries** - `tests/17-counter.js`, `tests/18-counter-retry.js`
@@ -88,7 +88,7 @@ dashboard 2587, run lesson 19 with `TYPE=load` and `--out influxdb=...`.
 **20. CI/CD** - `.github/workflows/ci.yml`, `.gitlab-ci.yml`, [ci-cd.md](ci-cd.md)
 Exercise: fork the repo, break a lesson, open a pull request, watch CI fail.
 
-**21. Cloud** - `tests/14-loadimpact.js`
+**21. Cloud** - `tests/14-cloud-load-zones.js`
 Exercise (optional, free account): run it in Grafana Cloud k6 against
 `https://quickpizza.grafana.com` and compare the load zones.
 
@@ -103,8 +103,8 @@ Exercise: add a typed `getRating()` and break a field name on purpose.
 ## Stage 7 - Career
 
 **24. Runner sizing** - [runner-sizing.md](runner-sizing.md)
-**25. Enterprise trade-offs** - [enterprise-perspective.md](enterprise-perspective.md)
-**26. Interview questions** - [interview-questions.md](interview-questions.md)
+**25. Enterprise trade-offs** - [enterprise-notes.md](enterprise-notes.md)
+**26. Interview questions** - [interview-prep.md](interview-prep.md)
 **27. Real-world project**: pick an API you are allowed to test at work, write
 the NFRs with the product owner, and build a smoke, load and stress test with
 this repository's structure.

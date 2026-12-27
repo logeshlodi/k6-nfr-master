@@ -4,5 +4,5 @@ contact_links:
     url: https://grafana.com/docs/k6/latest/
     about: Questions about k6 itself
   - name: Report a security problem privately
-    url: https://github.com/logeshlodi/k6-nfr-master/security/advisories/new
+    url: https://github.com/logeshlodi/learn-k6-performance/security/advisories/new
     about: Committed secrets or unsafe targets

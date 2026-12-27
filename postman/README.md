@@ -9,8 +9,8 @@ between requests).
 
 | File | Purpose |
 | --- | --- |
-| `01-Ratings.postman_collection.json` | Sign up, log in, then create, get and delete a QuickPizza rating |
-| `QuickPizza.postman_environment.json` | `baseUrl` plus the variables the requests share (`token`, `ratingId` ...) |
+| `01-ratings.postman_collection.json` | Sign up, log in, then create, get and delete a QuickPizza rating |
+| `quickpizza.postman_environment.json` | `baseUrl` plus the variables the requests share (`token`, `ratingId` ...) |
 | `package.json` | Pins the converter version, so everyone generates the same script |
 | `generated/` | Output of the converter - not committed (see `.gitignore`) |
 
