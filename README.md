@@ -1,6 +1,6 @@
 # k6 NFR - performance testing with Grafana k6, from first script to framework
 
-[![k6 lessons](https://github.com/logeshlodi/k6-nfr-master/actions/workflows/ci.yml/badge.svg)](https://github.com/logeshlodi/k6-nfr-master/actions/workflows/ci.yml)
+[![k6 lessons](https://github.com/logeshlodi/learn-k6-performance/actions/workflows/ci.yml/badge.svg)](https://github.com/logeshlodi/learn-k6-performance/actions/workflows/ci.yml)
 ![k6](https://img.shields.io/badge/k6-v1.8-7d64ff)
 ![target](https://img.shields.io/badge/target-QuickPizza%20(local)-orange)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -66,8 +66,8 @@ Prerequisites: [install k6](https://grafana.com/docs/k6/latest/set-up/install-k6
 (`winget install k6`, `brew install k6`, or the Linux packages) and Docker.
 
 ```bash
-git clone https://github.com/logeshlodi/k6-nfr-master.git
-cd k6-nfr-master
+git clone https://github.com/logeshlodi/learn-k6-performance.git
+cd learn-k6-performance
 docker compose up -d                 # QuickPizza on http://localhost:3333
 k6 version                           # k6 v1.x
 k6 run tests/01-first-script.js      # your first test
@@ -80,7 +80,7 @@ Run every command from the repository root.
 ## Folder structure
 
 ```text
-k6-nfr-master/
+learn-k6-performance/
 ├── tests/                      # numbered lessons, one concept per file
 │   ├── 01-first-script.js ... 22-typescript.ts
 │   ├── 99-influxdb.js          # stream results to InfluxDB / Grafana
