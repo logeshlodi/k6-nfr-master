@@ -1,0 +1,29 @@
+name: Probe QuickPizza endpoints (temporary)
+on:
+  push:
+    branches: [feat/control-coverage]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      quickpizza:
+        image: ghcr.io/grafana/quickpizza-local:0.15.32
+        ports: ["3333:3333"]
+    steps:
+      - run: |
+          h=http://localhost:3333
+          for i in $(seq 1 30); do curl -fsS $h/api/names >/dev/null && break; sleep 2; done
+          p() { echo "=== $*"; curl -s -i -m 10 "$@" | head -c 700; echo; }
+          p "$h/api/cookies"; p "$h/api/cookies/set?flavour=oat"; p -b flavour=oat "$h/api/cookies"
+          p -u user:passwd "$h/api/basic-auth/user/passwd"; p "$h/api/basic-auth/user/passwd"
+          p -H "Authorization: Bearer x" "$h/api/bearer"; p "$h/api/headers"; p -X PUT -d '{"a":1}' "$h/api/put"; p -X PATCH -d '{"a":1}' "$h/api/patch"
+          p "$h/api/delay/1"; p "$h/api/xml"; p "$h/api/html"; p "$h/api/redirect/2"; p "$h/api/get?a=1&a=2"
+          p "$h/api/csrf-token"; p -X POST -H 'Content-Type: application/json' -d '{"username":"admin","password":"admin"}' "$h/api/admin/login"
+          p "$h/api/admin/login?user=admin&password=admin"; p "$h/admin"; p "$h/login"; p "$h/"; p "$h/api/users/token/login?set_cookie=true" -X POST -d '{"username":"default","password":"12345678"}'
+          p "$h/api/config"; p "$h/api/doughs"; p "$h/api/tools"; p "$h/api/ingredients/olive"; p "$h/api/ratings"
+          p "$h/api/status/201"; p -X POST -F file=@/etc/hostname "$h/api/post"; p "$h/api/json?foo=bar"; p "$h/api/bytes/12"
+          p "$h/api/digest-auth/auth/user/passwd"; p "$h/api/gzip"; p "$h/api/anything"
+          curl -s $h/ | grep -oE 'href="[^"]*"|src="[^"]*"' | head -20
