@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Security
+- Postman lesson: `overrides` in `postman/package.json` lift three libraries that `@apideck/postman-to-k6`
+  1.14.5 (the newest) pulls in to patched versions: `domutils` 4.1.0, `css-what` 8.1.0, `uuid` 11.1.1.
+  Two alerts have no compatible fix: `@faker-js/faker` (fixed only in 10.5, whose API the Postman runtime
+  cannot use) and `elliptic` (no fixed version). Both sit in a development-only converter that reads this
+  repository's own collection.
+
 ### Added
 - `tests/23-websockets.js`: WebSockets with `k6/websockets` on QuickPizza's `/ws` broadcast:
   events, a timer instead of `sleep()`, a safety-net timeout, and a Trend for each message's
