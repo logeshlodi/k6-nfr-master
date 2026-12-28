@@ -18,6 +18,7 @@ stages:
 variables:
   K6_NO_USAGE_REPORT: "true"
   BASE_URL: "http://quickpizza:3333"
+  GRPC_ADDR: "quickpizza:3334" # lesson 24, if you add it to a job
   # Secrets (tokens, passwords) go in Settings > CI/CD > Variables, masked - never in this file.
 
 .k6:

@@ -1,7 +1,7 @@
 # Local test targets for every lesson - nothing here talks to the internet.
 #
 #   docker compose up -d                         # QuickPizza on http://localhost:3333
-#   docker compose --profile monitoring up -d    # + InfluxDB 2 and Grafana (lesson 99)
+#   docker compose --profile monitoring up -d    # + InfluxDB 2, Prometheus and Grafana (lessons 99 and 25)
 #   docker compose down
 #
 # Why: load tests must hit a system you own or are allowed to test.
@@ -11,7 +11,8 @@ services:
   quickpizza:
     image: ghcr.io/grafana/quickpizza-local:0.15.32
     ports:
-      - "3333:3333"
+      - "3333:3333" # HTTP API, web UI and WebSockets (lesson 23)
+      - "3334:3334" # gRPC (lesson 24)
     restart: unless-stopped
 
   influxdb:
@@ -37,6 +38,18 @@ services:
     volumes:
       - ./monitoring/influxdb:/docker-entrypoint-initdb.d:ro
 
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    profiles: [monitoring]
+    ports:
+      - "9090:9090"
+    # The remote-write receiver lets k6 push metrics (lesson 25); it is off by default.
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --web.enable-remote-write-receiver
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
   grafana:
     image: grafana/grafana:13.4.0
     profiles: [monitoring]
@@ -50,3 +63,4 @@ services:
       - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
     depends_on:
       - influxdb
+      - prometheus

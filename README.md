@@ -44,7 +44,8 @@ After working through the lessons you can:
 - model real traffic with scenarios, executors and the open vs closed model
 - choose and run smoke, load, stress, spike, soak and breakpoint tests
 - drive tests with data files, build a service-layer framework, convert Postman collections
-- produce HTML, JSON and JUnit reports and live Grafana dashboards
+- test WebSocket and gRPC services, not only REST APIs
+- produce HTML, JSON and JUnit reports and live Grafana dashboards (InfluxDB or Prometheus)
 - run the suite in GitHub Actions, GitLab CI, Docker and Grafana Cloud k6
 - explain the trade-offs in an interview
 
@@ -53,10 +54,11 @@ After working through the lessons you can:
 | Tool | Version | Why |
 | --- | --- | --- |
 | [k6](https://grafana.com/docs/k6/latest/) | 1.8.3 | Load testing tool, scripts in JavaScript / TypeScript |
-| [QuickPizza](https://github.com/grafana/quickpizza) | 0.15.32 (Docker) | System under test: REST API, web UI, test endpoints |
-| Docker + Docker Compose | current | Runs QuickPizza, InfluxDB and Grafana locally |
+| [QuickPizza](https://github.com/grafana/quickpizza) | 0.15.32 (Docker) | System under test: REST API, web UI, WebSockets, gRPC, test endpoints |
+| Docker + Docker Compose | current | Runs QuickPizza, InfluxDB, Prometheus and Grafana locally |
 | InfluxDB | 2.10 | Time-series storage for `--out influxdb` (lesson 99), through its InfluxDB 1 API |
-| Grafana | 13.2 | Live dashboards |
+| Prometheus | 3.17 | Time-series storage for `-o experimental-prometheus-rw` (lesson 25), next to QuickPizza's own metrics |
+| Grafana | 13.4 | Live dashboards |
 | Node.js + [@apideck/postman-to-k6](https://www.npmjs.com/package/@apideck/postman-to-k6) | Node 22+ / 1.14.5 | Postman collection to k6 converter (postman lesson only) |
 | GitHub Actions / GitLab CI | - | CI pipelines |
 
@@ -83,9 +85,11 @@ Run every command from the repository root.
 learn-k6-performance/
 ├── tests/                      # numbered lessons, one concept per file
 │   ├── 01-first-script.js ... 22-typescript.ts
+│   ├── 23-websockets.js, 24-grpc.js   # beyond HTTP: WebSockets and gRPC
+│   ├── 25-prometheus.js        # stream results to Prometheus
 │   ├── 99-influxdb.js          # stream results to InfluxDB / Grafana
 │   ├── promo.js                # 100-user demo run (local or cloud)
-│   └── data/                   # test data for lesson 09 (JSON, CSV)
+│   └── data/                   # test data for lesson 09 (JSON, CSV), the gRPC contract (.proto)
 ├── framework/                  # a small reusable framework
 │   ├── test-data/test-data.js     # load settings and test data
 │   ├── utility/rating-service.js  # one function per API: request + check + metrics
@@ -94,7 +98,7 @@ learn-k6-performance/
 ├── env.js                      # environments and URLs (no secrets)
 ├── env.example.sh, .env.example# runtime settings template (copy to env.sh / .env)
 ├── docker-compose.yml          # QuickPizza (+ InfluxDB and Grafana profile)
-├── monitoring/                 # Grafana provisioning (data source as code)
+├── monitoring/                 # Grafana data sources and Prometheus config (as code)
 ├── scripts/smoke.sh            # runs every script briefly, fails on any error
 ├── results/                    # reports land here (not committed)
 ├── docs/                       # guides, interview prep, validation report
@@ -161,9 +165,12 @@ the concept, how to run it, and what changed in the 2026 update.
 | 18 | `postman/` | Converting Postman collections, and their limits |
 | 19 | `tests/21-browser.js` | Browser tests and Web Vitals |
 | 20 | `tests/22-typescript.ts` | TypeScript tests |
-| 21 | `.github/workflows/ci.yml`, `.gitlab-ci.yml` | Performance tests in CI/CD |
-| 22 | [docs/runner-sizing.md](docs/runner-sizing.md) | Choosing the machine that generates load |
-| 23 | [docs/interview-prep.md](docs/interview-prep.md) | Interview preparation |
+| 21 | `tests/23-websockets.js` | WebSockets: events, timers instead of sleep, a round-trip Trend |
+| 22 | `tests/24-grpc.js` | gRPC: a .proto contract or server reflection, gRPC status codes |
+| 23 | `tests/25-prometheus.js` | Prometheus remote write, labels from tags, trend statistics |
+| 24 | `.github/workflows/ci.yml`, `.gitlab-ci.yml` | Performance tests in CI/CD |
+| 25 | [docs/runner-sizing.md](docs/runner-sizing.md) | Choosing the machine that generates load |
+| 26 | [docs/interview-prep.md](docs/interview-prep.md) | Interview preparation |
 
 The longer version with goals and exercises per step:
 [docs/learning-roadmap.md](docs/learning-roadmap.md).
@@ -231,6 +238,7 @@ variables or a secret store; see [docs/ci-cd.md](docs/ci-cd.md).
 | Live web dashboard | `K6_WEB_DASHBOARD=true k6 run ...` -> <http://localhost:5665> |
 | HTML report file | `K6_WEB_DASHBOARD=true K6_WEB_DASHBOARD_PERIOD=2s K6_WEB_DASHBOARD_EXPORT=results/report.html k6 run tests/20-reports.js` |
 | InfluxDB + Grafana | `docker compose --profile monitoring up -d`, then `k6 run --out influxdb=http://k6:k6-local-pass@localhost:8086/myk6database tests/99-influxdb.js`, Grafana on <http://localhost:3000> (import dashboard 2587) |
+| Prometheus + Grafana | `docker compose --profile monitoring up -d`, then `K6_PROMETHEUS_RW_SERVER_URL=http://localhost:9090/api/v1/write k6 run -o experimental-prometheus-rw tests/25-prometheus.js`, Prometheus on <http://localhost:9090> |
 | Grafana Cloud k6 | `k6 cloud login`, then `k6 cloud run -e BASE_URL=https://quickpizza.grafana.com tests/14-cloud-load-zones.js` |
 
 ## CI/CD
@@ -240,8 +248,8 @@ variables or a secret store; see [docs/ci-cd.md](docs/ci-cd.md).
 - **smoke**: QuickPizza as a service container, every lesson, the framework,
   the browser lesson and the converted Postman script for a few seconds each
 - **docker**: the same kind of test inside the official `grafana/k6` image
-- **monitoring**: lesson 99 streams to InfluxDB, then the job checks the data
-  arrived and that Grafana has its data source
+- **monitoring**: lesson 99 streams to InfluxDB and lesson 25 to Prometheus, then the job
+  checks the data arrived in both and that Grafana has both data sources
 
 `.gitlab-ci.yml` shows the same pipeline in GitLab syntax. Details, secrets
 handling and how to gate a release on thresholds: [docs/ci-cd.md](docs/ci-cd.md).
@@ -297,8 +305,7 @@ companies use each approach and when not to.
 
 ## Future enhancements
 
-- gRPC and WebSocket lessons (QuickPizza has a gRPC service on port 3334)
-- Prometheus remote-write output and a Grafana dashboard provisioned as code
+- A Grafana dashboard provisioned as code for the Prometheus data (lesson 25)
 - xk6 extensions (for example SQL, Kafka) built with `xk6`
 - Distributed runs with the k6 Operator on Kubernetes
 - Comparing results between runs to catch performance regressions automatically
@@ -313,7 +320,12 @@ QuickPizza target and added new lessons; any mistakes are this repository's,
 not the course's.
 
 QuickPizza, the system under test, is Grafana Labs' open-source demo
-application: <https://github.com/grafana/quickpizza>.
+application: <https://github.com/grafana/quickpizza>. Its WebSocket and gRPC
+examples gave the idea for lessons 23 and 24, and `tests/data/quickpizza.proto`
+follows its service contract (Apache License 2.0).
+
+The bookmarked [isItObservable/k6](https://github.com/isItObservable/k6) project
+(k6 with Prometheus and Grafana) gave the idea for lesson 25. Its code was not copied.
 
 ## License
 

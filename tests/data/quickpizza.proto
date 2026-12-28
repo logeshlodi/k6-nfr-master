@@ -1,0 +1,29 @@
+// The contract of QuickPizza's gRPC service, used by lesson 24 when it runs with -e PROTO=file.
+// It must match the server's definition (package, service, method and field names), so it follows
+// QuickPizza's proto/quickpizza.proto: https://github.com/grafana/quickpizza (Apache License 2.0,
+// Grafana Labs). Comments are this repository's.
+syntax = "proto3";
+
+package quickpizza;
+
+service GRPC {
+  // Is the service ready? Takes nothing, answers ready = true.
+  rpc Status(StatusRequest) returns (StatusResponse) {}
+  // Rate a pizza from 0 to 5 stars (random, but 0 when it has no ingredients and no dough).
+  rpc RatePizza(PizzaRatingRequest) returns (PizzaRatingResponse) {}
+}
+
+message StatusRequest {}
+
+message StatusResponse {
+  bool ready = 1;
+}
+
+message PizzaRatingRequest {
+  repeated string ingredients = 1;
+  string dough = 2;
+}
+
+message PizzaRatingResponse {
+  int32 stars_rating = 1;
+}

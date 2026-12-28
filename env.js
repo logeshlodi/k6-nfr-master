@@ -22,13 +22,14 @@ Why this changed (2026 modernization):
 
 // Known environments. Add your own team's TEST environments here.
 // Production is deliberately missing: run load tests only where you have permission.
+// GRPC_ADDR is QuickPizza's gRPC service (lesson 24): host:port, no scheme.
 export const environments = {
   // QuickPizza on your laptop (docker compose up -d)
-  local: { BASE_URL: "http://localhost:3333" },
+  local: { BASE_URL: "http://localhost:3333", GRPC_ADDR: "localhost:3334" },
   // QuickPizza as a service container in GitHub Actions / GitLab CI
-  ci: { BASE_URL: "http://localhost:3333" },
+  ci: { BASE_URL: "http://localhost:3333", GRPC_ADDR: "localhost:3334" },
   // Example of a shared test environment - replace with your own URL
-  int: { BASE_URL: "http://quickpizza-int.example.test:3333" },
+  int: { BASE_URL: "http://quickpizza-int.example.test:3333", GRPC_ADDR: "quickpizza-int.example.test:3334" },
 };
 
 // Which environment to use: -e ENVIRONMENT=int (default: local)
@@ -50,3 +51,10 @@ export const DEMO_TOKEN = __ENV.QUICKPIZZA_TOKEN || "abcdef0123456789";
 
 // Build a full URL from a path: url("/api/names") -> http://localhost:3333/api/names
 export const url = (path) => `${BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+
+// The same host for WebSockets (lesson 23): http -> ws, https -> wss.
+// wsUrl("/ws") -> ws://localhost:3333/ws
+export const wsUrl = (path) => url(path).replace(/^http/, "ws");
+
+// -e GRPC_ADDR=host:port overrides the table, like BASE_URL.
+export const GRPC_ADDR = __ENV.GRPC_ADDR || (environments[ENVIRONMENT] || environments.local).GRPC_ADDR;

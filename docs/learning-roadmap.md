@@ -92,6 +92,12 @@ Exercise: fork the repo, break a lesson, open a pull request, watch CI fail.
 Exercise (optional, free account): run it in Grafana Cloud k6 against
 `https://quickpizza.grafana.com` and compare the load zones.
 
+**21b. Prometheus** - `tests/25-prometheus.js`
+Goal: put the load test's numbers next to the service's own metrics.
+Exercise: run it with `-o experimental-prometheus-rw` (see the file), then in
+Prometheus graph `rate(k6_http_reqs_total[1m])` and `go_goroutines{job="quickpizza"}`
+together. Add a tag with a new value per request and count the series it creates.
+
 ## Stage 6 - Beyond HTTP
 
 **22. Browser** - `tests/21-browser.js`
@@ -99,6 +105,16 @@ Exercise: add a check on the LCP value and run with `K6_BROWSER_HEADLESS=false`.
 
 **23. TypeScript** - `tests/22-typescript.ts`
 Exercise: add a typed `getRating()` and break a field name on purpose.
+
+**23b. WebSockets** - `tests/23-websockets.js`
+Goal: test a connection that stays open, with events instead of answers.
+Exercise: raise `MESSAGES` to 20 and `--vus` to 50, and watch `ws_round_trip`
+grow with the broadcast. Then lower `WS_TIMEOUT_MS` to 1 and see the safety net.
+
+**23c. gRPC** - `tests/24-grpc.js`
+Goal: call a service by its contract and read gRPC status codes.
+Exercise: run it with `-e PROTO=file`, then rename a field in
+`tests/data/quickpizza.proto` and see what the server does with it.
 
 ## Stage 7 - Career
 

@@ -12,7 +12,7 @@ was written is far cheaper than finding it in a release test.
 | --- | --- | --- |
 | Every pull request / push | Smoke (every script a few seconds) | `.github/workflows/ci.yml` job `smoke` |
 | Every pull request / push | The same test in the `grafana/k6` Docker image | job `docker` |
-| Every pull request / push | Results reach InfluxDB and Grafana | job `monitoring` |
+| Every pull request / push | Results reach InfluxDB, Prometheus and Grafana | job `monitoring` |
 | Every Monday | All of the above, to catch new k6 or QuickPizza releases | `schedule:` |
 | Before a release (your project) | Load / stress test on a production-like environment | dedicated runner or Grafana Cloud k6 |
 | Nightly or weekly (your project) | Soak test | dedicated runner |

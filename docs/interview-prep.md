@@ -194,7 +194,7 @@ errors in empty `catch` blocks; tokens in URLs and in the repository.
 
 ---
 
-## 6. Reports, observability and analysis (lessons 20, 99)
+## 6. Reports, observability and analysis (lessons 20, 25, 99)
 
 **Beginner**
 
@@ -208,6 +208,13 @@ errors in empty `catch` blocks; tokens in URLs and in the repository.
   and the chance to put load metrics next to server metrics (CPU, DB, GC).
 - **Why JUnit XML?** CI systems display it as test results and can gate a
   pipeline on it.
+- **InfluxDB or Prometheus for k6 results?** Use what the team already runs.
+  Prometheus remote write (`-o experimental-prometheus-rw`) puts k6 metrics
+  next to the services' own scraped metrics; trends arrive as chosen
+  statistics (`K6_PROMETHEUS_RW_TREND_STATS`) or as native histograms.
+- **Why do tags matter more with Prometheus?** Every tag becomes a label, and
+  every new label value is a new time series. A user id or a raw URL with ids
+  in it can create thousands of series; use the `name` tag instead.
 
 **Advanced**
 
@@ -241,7 +248,39 @@ errors in empty `catch` blocks; tokens in URLs and in the repository.
 
 ---
 
-## 8. Cloud, distributed and browser testing (lessons 14, 21)
+## 8. WebSockets and gRPC (lessons 23, 24)
+
+**Beginner**
+
+- **How is a WebSocket test different from an HTTP test?** The connection
+  stays open and either side sends messages at any time. You measure
+  connection time (`ws_connecting`), session length, message counts and the
+  round trip of your own messages, which needs an id in each message.
+- **What is gRPC?** Remote calls over HTTP/2 with binary Protocol Buffers
+  messages, described by a `.proto` file. Common between microservices.
+
+**Intermediate**
+
+- **Why not use sleep() in a WebSocket test?** k6/websockets is event driven;
+  `sleep()` blocks the event loop, so messages are not handled. Use
+  `setTimeout`, and always end with `close()`, or the iteration hangs.
+- **Where does a gRPC test get the contract?** From a `.proto` file loaded in
+  the init context, or from server reflection at connect time. Reflection is
+  handy for test services; production servers often turn it off.
+- **What does "success" mean in gRPC?** A gRPC status code (`OK` = 0), not an
+  HTTP status: the HTTP status of a failed gRPC call is often still 200.
+
+**Advanced**
+
+- **How would you load test a chat or live-price feature?** Model connected
+  users (long sessions), message rate per user and the fan-out (one message
+  to N users); measure delivery latency end to end, and watch server
+  connections and memory as sessions grow, not just messages per second.
+- **Why connect once per VU in a gRPC test?** A real client keeps one HTTP/2
+  connection and sends many calls over it; reconnecting every call measures
+  TLS and connection setup instead of the service.
+
+## 9. Cloud, distributed and browser testing (lessons 14, 21)
 
 - **Why distribute load across regions?** To include real network distance
   and test CDNs / geo-routing; per-zone thresholds show regional problems.
@@ -291,4 +330,7 @@ permission.
 - Metrics reference: <https://grafana.com/docs/k6/latest/using-k6/metrics/reference/>
 - Test types: <https://grafana.com/docs/k6/latest/testing-guides/test-types/>
 - Browser module: <https://grafana.com/docs/k6/latest/using-k6-browser/>
+- WebSockets module: <https://grafana.com/docs/k6/latest/javascript-api/k6-websockets/>
+- gRPC module: <https://grafana.com/docs/k6/latest/javascript-api/k6-net-grpc/>
+- Prometheus remote write output: <https://grafana.com/docs/k6/latest/results-output/real-time/prometheus-remote-write/>
 - QuickPizza: <https://github.com/grafana/quickpizza>
