@@ -1,0 +1,10 @@
+# Prometheus for lesson 25. k6 pushes its metrics here with remote write (the receiver is turned
+# on with --web.enable-remote-write-receiver in docker-compose.yml), and Prometheus scrapes
+# QuickPizza's own /metrics, so the load and the server's reaction sit side by side.
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: quickpizza
+    static_configs:
+      - targets: ["quickpizza:3333"]

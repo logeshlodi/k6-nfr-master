@@ -32,7 +32,8 @@ jobs:
       quickpizza:
         image: ghcr.io/grafana/quickpizza-local:0.15.32
         ports:
-          - 3333:3333
+          - 3333:3333 # HTTP and WebSockets
+          - 3334:3334 # gRPC (lesson 24)
     steps:
       - uses: actions/checkout@v7
 
@@ -55,6 +56,10 @@ jobs:
           # so Chrome aborts at start. The runner is a throw-away VM, so run it without the sandbox.
           K6_BROWSER_ARGS: no-sandbox
         run: ./scripts/smoke.sh
+
+      - name: gRPC lesson with the contract from the .proto file
+        # smoke.sh runs lesson 24 with server reflection; this runs the other way of loading the contract.
+        run: k6 run --no-color --vus 1 --iterations 2 -e PROTO=file tests/24-grpc.js
 
       - name: Postman to k6 lesson
         working-directory: postman
@@ -87,7 +92,7 @@ jobs:
       - uses: grafana/setup-k6-action@v1
         with:
           k6-version: ${{ env.K6_VERSION }}
-      - name: Start QuickPizza, InfluxDB and Grafana
+      - name: Start QuickPizza, InfluxDB, Prometheus and Grafana
         run: docker compose --profile monitoring up -d
       - name: Wait for the services
         # InfluxDB 2 answers /ping before its first-start script has opened the 1.x API, so wait
@@ -101,6 +106,10 @@ jobs:
             sleep 2
           done
           docker compose --profile monitoring logs influxdb; exit 1
+      - name: Wait for Prometheus
+        run: |
+          for i in $(seq 1 30); do curl -fsS http://localhost:9090/-/ready > /dev/null && exit 0; sleep 2; done
+          docker compose --profile monitoring logs prometheus; exit 1
       - name: Run lesson 99 with --out influxdb
         run: k6 run --vus 2 --duration 5s --out influxdb=http://k6:k6-local-pass@localhost:8086/myk6database tests/99-influxdb.js
       - name: InfluxDB received the k6 metrics
@@ -113,3 +122,21 @@ jobs:
         run: |
           for i in $(seq 1 30); do curl -fsS http://localhost:3000/api/health > /dev/null && break; sleep 2; done
           curl -fsS http://localhost:3000/api/datasources/name/k6%20InfluxDB | jq -e '.type == "influxdb"'
+      - name: Run lesson 25 with --out experimental-prometheus-rw
+        env:
+          K6_PROMETHEUS_RW_SERVER_URL: http://localhost:9090/api/v1/write
+          K6_PROMETHEUS_RW_TREND_STATS: "p(95),p(99),avg,max"
+        run: k6 run --no-color --vus 2 --duration 12s -e TEST_ID=ci-${{ github.run_id }} -o experimental-prometheus-rw tests/25-prometheus.js
+      - name: Prometheus received the k6 metrics, labelled with the test id
+        run: |
+          query='k6_http_reqs_total{testid="ci-${{ github.run_id }}"}'
+          for i in $(seq 1 10); do
+            series=$(curl -fsS -G http://localhost:9090/api/v1/query --data-urlencode "query=${query}" | jq '.data.result | length')
+            echo "series for ${query}: ${series}"
+            test "${series}" -gt 0 && break
+            sleep 3
+          done
+          test "${series}" -gt 0
+          curl -fsS -G http://localhost:9090/api/v1/query --data-urlencode 'query=k6_http_req_duration_p95' | jq -e '.data.result | length > 0'
+      - name: Grafana has the Prometheus data source
+        run: curl -fsS http://localhost:3000/api/datasources/name/k6%20Prometheus | jq -e '.type == "prometheus"'

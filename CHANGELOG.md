@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Added
+- `tests/23-websockets.js`: WebSockets with `k6/websockets` on QuickPizza's `/ws` broadcast:
+  events, a timer instead of `sleep()`, a safety-net timeout, and a Trend for each message's
+  round trip.
+- `tests/24-grpc.js`: gRPC with `k6/net/grpc` on QuickPizza's service (port 3334): the contract
+  from server reflection or from `tests/data/quickpizza.proto` (`-e PROTO=file`), status codes,
+  metadata and a negative case.
+- `tests/25-prometheus.js`: results streamed with `-o experimental-prometheus-rw`, tags as labels,
+  trend statistics. The `monitoring` profile now starts Prometheus 3.17 (remote-write receiver on,
+  scraping QuickPizza's `/metrics`) and Grafana gets a Prometheus data source.
+- `env.js`: `wsUrl()` and `GRPC_ADDR`. CI maps QuickPizza's gRPC port, runs lesson 24 both ways
+  and checks that Prometheus received lesson 25's metrics.
+- Interview questions on WebSockets, gRPC and Prometheus. Ideas from the bookmarked
+  isItObservable/k6 project and QuickPizza's own examples (credited in the README).
+
 ### Restored from the old version
 - `tests/08-http-get-parse-array.js` part 3: a response that is a JSON array at the root and a
   `data` array of objects with nested number arrays, read with `JSON.parse(response.body)`, as the

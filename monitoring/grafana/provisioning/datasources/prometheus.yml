@@ -1,0 +1,8 @@
+# The Prometheus data source for lesson 25, added at start-up like the InfluxDB one.
+apiVersion: 1
+datasources:
+  - name: k6 Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: false
