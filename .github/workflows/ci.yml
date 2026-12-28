@@ -57,6 +57,25 @@ jobs:
           K6_BROWSER_ARGS: no-sandbox
         run: ./scripts/smoke.sh
 
+      - name: Externally-controlled executor, driven from the command line (lesson 30)
+        # smoke.sh replaces the scenario with --vus/--duration; here the scenario runs as written and
+        # the k6 CLI changes it through the REST API while it runs.
+        run: |
+          k6 run --no-color --address localhost:6565 tests/30-externally-controlled.js > "$RUNNER_TEMP/k6-30.log" 2>&1 &
+          pid=$!
+          for i in $(seq 1 30); do k6 status --address localhost:6565 > /dev/null 2>&1 && break; sleep 1; done
+          k6 scale --address localhost:6565 --vus 3
+          sleep 3
+          k6 status --address localhost:6565 | tee "$RUNNER_TEMP/status.txt"
+          k6 pause --address localhost:6565
+          sleep 2
+          k6 resume --address localhost:6565
+          wait "$pid"; rc=$?
+          cat "$RUNNER_TEMP/k6-30.log"
+          grep -q "vus: 3" "$RUNNER_TEMP/status.txt" || { echo "scale did not reach 3 VUs"; exit 1; }
+          if grep -Eq '^\s+✗ ' "$RUNNER_TEMP/k6-30.log"; then echo "a check failed"; exit 1; fi
+          exit "$rc"
+
       - name: gRPC lesson with the contract from the .proto file
         # smoke.sh runs lesson 24 with server reflection; this runs the other way of loading the contract.
         run: k6 run --no-color --vus 1 --iterations 2 -e PROTO=file tests/24-grpc.js
