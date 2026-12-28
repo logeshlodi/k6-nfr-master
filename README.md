@@ -144,10 +144,10 @@ the concept, how to run it, and what changed in the 2026 update.
 | 1 | `tests/01-first-script.js` | First script, VUs, iterations, `k6 run --vus --duration` |
 | 2 | `tests/02-options.js` | `options`, built-in metrics |
 | 3 | `tests/03-ramp-up-down.js` | Stages: ramp up and down, think time |
-| 4 | `tests/04-post-and-delete.js`, `tests/10-post-json-body.js` | POST / DELETE with JSON bodies and headers |
+| 4 | `tests/04-post-and-delete.js`, `tests/10-post-json-body.js` | POST / DELETE with JSON bodies and headers, a form (urlencoded) body |
 | 5 | `tests/05-checks.js` | Checks (assertions that do not stop the test) |
 | 6 | `tests/05b-rate-threshold.js`, `tests/06-rate-and-trend.js` | Rate and Trend metrics, failing a test on errors |
-| 7 | `tests/07-*.js`, `tests/08-*.js` | Parse JSON objects and arrays |
+| 7 | `tests/07-*.js`, `tests/08-*.js` | Parse JSON objects and arrays (nested, and an array at the root with `JSON.parse`) |
 | 8 | `tests/09-data-driven.js` | Test data from JSON / CSV with `SharedArray` |
 | 9 | `tests/11-threshold.js` | Thresholds as NFRs, `abortOnFail` |
 | 10 | `tests/12-scenarios-executors.js` | Scenarios, all executors, workload models |

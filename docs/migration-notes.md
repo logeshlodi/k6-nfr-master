@@ -46,6 +46,21 @@ Lessons 09 (data-driven), 12 (scenarios and executors), 19 (test types),
 `scripts/smoke.sh`; GitHub Actions; Dependabot; Grafana provisioning; the
 `docs/` folder; community files.
 
+## Restored from the old version (Dec 28 audit)
+
+A check of every old file against the modernized lessons found two small examples that had been
+dropped; they are back, running against QuickPizza like the rest:
+
+| Old | Now |
+| --- | --- |
+| `tests/08-http-get-parse-array.js`: `JSON.parse(response.body)` on a response that is an array, and a `data` array with nested number arrays (two mocky.io mocks) | Part 3 of the same lesson; QuickPizza's `/api/post` echoes the same two shapes (made-up names, no e-mail addresses) |
+| `framework/utility/courseService.js`: Moodle calls sent as `application/x-www-form-urlencoded` | Part 2 of `tests/10-post-json-body.js`: a form body |
+
+Everything else from the old version is in the table above or in the lessons (see
+`docs/validation-report.md`). Deliberately not restored: the Moodle URLs, password and token,
+the mocky.io and google/wikipedia URLs, the committed Postman converter output, and the
+`git config` lines with the course author's name and e-mail.
+
 ## What you need to do
 
 1. Install k6 v1 (`k6 version` should print v1.x) and Docker.
