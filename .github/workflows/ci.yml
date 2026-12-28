@@ -72,7 +72,7 @@ jobs:
           k6 resume --address localhost:6565
           wait "$pid"; rc=$?
           cat "$RUNNER_TEMP/k6-30.log"
-          grep -q "vus: 3" "$RUNNER_TEMP/status.txt" || { echo "scale did not reach 3 VUs"; exit 1; }
+          grep -Eq '^vus: "?3"?$' "$RUNNER_TEMP/status.txt" || { echo "scale did not reach 3 VUs"; exit 1; }
           if grep -Eq '^\s+✗ ' "$RUNNER_TEMP/k6-30.log"; then echo "a check failed"; exit 1; fi
           exit "$rc"
 
