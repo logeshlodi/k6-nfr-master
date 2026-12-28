@@ -116,6 +116,11 @@ Goal: call a service by its contract and read gRPC status codes.
 Exercise: run it with `-e PROTO=file`, then rename a field in
 `tests/data/quickpizza.proto` and see what the server does with it.
 
+**23d. Batch and cookies** - `tests/26-batch-and-cookies.js`
+Goal: load a page the way a browser does, and keep a session with cookies.
+Exercise: replace `http.batch()` with a loop of `http.get()` and compare `page_load`.
+Then set `batchPerHost` to 1 and explain why the two are now alike.
+
 ## Stage 7 - Career
 
 **24. Runner sizing** - [runner-sizing.md](runner-sizing.md)

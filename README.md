@@ -87,6 +87,7 @@ learn-k6-performance/
 │   ├── 01-first-script.js ... 22-typescript.ts
 │   ├── 23-websockets.js, 24-grpc.js   # beyond HTTP: WebSockets and gRPC
 │   ├── 25-prometheus.js        # stream results to Prometheus
+│   ├── 26-batch-and-cookies.js   # a page with its files, and cookies
 │   ├── 99-influxdb.js          # stream results to InfluxDB / Grafana
 │   ├── promo.js                # 100-user demo run (local or cloud)
 │   └── data/                   # test data for lesson 09 (JSON, CSV), the gRPC contract (.proto)
@@ -168,12 +169,14 @@ the concept, how to run it, and what changed in the 2026 update.
 | 21 | `tests/23-websockets.js` | WebSockets: events, timers instead of sleep, a round-trip Trend |
 | 22 | `tests/24-grpc.js` | gRPC: a .proto contract or server reflection, gRPC status codes |
 | 23 | `tests/25-prometheus.js` | Prometheus remote write, labels from tags, trend statistics |
+| 23b | `tests/26-batch-and-cookies.js` | Load a page like a browser: values from HTML, `http.batch`, cookies |
 | 24 | `.github/workflows/ci.yml`, `.gitlab-ci.yml` | Performance tests in CI/CD |
 | 25 | [docs/runner-sizing.md](docs/runner-sizing.md) | Choosing the machine that generates load |
 | 26 | [docs/interview-prep.md](docs/interview-prep.md) | Interview preparation |
 
 The longer version with goals and exercises per step:
-[docs/learning-roadmap.md](docs/learning-roadmap.md).
+[docs/learning-roadmap.md](docs/learning-roadmap.md). Looking for one thing?
+[docs/topic-finder.md](docs/topic-finder.md) lists every topic and where it is.
 
 ## Running tests
 

@@ -11,6 +11,9 @@
   this repository's own collection.
 
 ### Added
+- `tests/26-batch-and-cookies.js`: load a page like a browser (file names read from the HTML, `http.batch`, cookies).
+- `docs/topic-finder.md`, and how to run k6 from a container in another AWS region in `docs/ci-cd.md`.
+  Topics follow the Udemy course "K6- Automate Performance &Load Testing of API& Microservices"; the code and text are new.
 - `tests/23-websockets.js`: WebSockets with `k6/websockets` on QuickPizza's `/ws` broadcast:
   events, a timer instead of `sleep()`, a safety-net timeout, and a Trend for each message's
   round trip.
