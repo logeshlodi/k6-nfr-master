@@ -116,10 +116,39 @@ Goal: call a service by its contract and read gRPC status codes.
 Exercise: run it with `-e PROTO=file`, then rename a field in
 `tests/data/quickpizza.proto` and see what the server does with it.
 
-**23d. Batch and cookies** - `tests/26-batch-and-cookies.js`
-Goal: load a page the way a browser does, and keep a session with cookies.
-Exercise: replace `http.batch()` with a loop of `http.get()` and compare `page_load`.
-Then set `batchPerHost` to 1 and explain why the two are now alike.
+## Stage 6b - Everything else a load test needs (added December 2026)
+
+**23d. Cookies and sessions** - `tests/26-cookies-and-sessions.js`
+Goal: keep a session the way a browser does.
+Exercise: set `noCookiesReset: true` in the options and explain why the second
+iteration of a VU no longer needs to log in.
+
+**23e. Correlation** - `tests/27-correlation.js`
+Goal: read ids, tokens and addresses from one answer and send them in the next.
+Exercise: hard-code the rating id instead of extracting it and run with `--vus 2`.
+Why do the checks fail?
+
+**23f. Authentication** - `tests/28-authentication.js`
+Goal: Basic auth, tokens, and where the login belongs.
+Exercise: move the login into the default function and compare `http_reqs` and
+`http_req_duration{name:login}`.
+
+**23g. Request options** - `tests/29-http-params.js`
+Goal: every method, uploads, binary answers, timeouts, expected statuses and `http.batch`.
+Exercise: remove `responseCallback` from the 404 request and read `http_req_failed`.
+
+**23h. Externally-controlled executor** - `tests/30-externally-controlled.js`
+Goal: change the load by hand while the test runs.
+Exercise: start it with `--address localhost:6565`, then `k6 scale --vus 5` and
+watch `active_vus_seen` in the summary.
+
+**23i. Custom metrics** - `tests/31-custom-metrics.js`
+Goal: choose between Counter, Gauge, Rate and Trend.
+Exercise: add a Counter for vegetarian pizzas only, with a threshold `count>0`.
+
+**23j. Load a page** - `tests/32-page-load.js`
+Goal: measure what a visitor waits for, the page and all its files.
+Exercise: set `batchPerHost` to 1 and explain why the two trends are now alike.
 
 ## Stage 7 - Career
 

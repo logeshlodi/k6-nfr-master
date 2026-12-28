@@ -87,7 +87,8 @@ learn-k6-performance/
 │   ├── 01-first-script.js ... 22-typescript.ts
 │   ├── 23-websockets.js, 24-grpc.js   # beyond HTTP: WebSockets and gRPC
 │   ├── 25-prometheus.js        # stream results to Prometheus
-│   ├── 26-batch-and-cookies.js   # a page with its files, and cookies
+│   ├── 26-...31-*.js           # cookies, correlation, auth, request options, externally-controlled executor, custom metrics
+│   ├── 32-page-load.js         # a page and its files, one by one and in parallel
 │   ├── 99-influxdb.js          # stream results to InfluxDB / Grafana
 │   ├── promo.js                # 100-user demo run (local or cloud)
 │   └── data/                   # test data for lesson 09 (JSON, CSV), the gRPC contract (.proto)
@@ -169,7 +170,13 @@ the concept, how to run it, and what changed in the 2026 update.
 | 21 | `tests/23-websockets.js` | WebSockets: events, timers instead of sleep, a round-trip Trend |
 | 22 | `tests/24-grpc.js` | gRPC: a .proto contract or server reflection, gRPC status codes |
 | 23 | `tests/25-prometheus.js` | Prometheus remote write, labels from tags, trend statistics |
-| 23b | `tests/26-batch-and-cookies.js` | Load a page like a browser: values from HTML, `http.batch`, cookies |
+| 23a | `tests/26-cookies-and-sessions.js` | Cookie sessions: the per-VU jar, a cookie for one request, `http.cookieJar()` set, delete and clear |
+| 23b | `tests/27-correlation.js` | Correlation: extract a token, ids, a cookie and a header, and an address from HTML (`k6/html`, find-between, regex) |
+| 23c | `tests/28-authentication.js` | Basic auth (URL and header), tokens, logging in once in `setup()`, per VU or per iteration, an expected 401 |
+| 23d | `tests/29-http-params.js` | Every method incl. HEAD and OPTIONS, query encoding, headers, multipart upload, binary download, timeouts, expected statuses, name tags, `http.batch` |
+| 23e | `tests/30-externally-controlled.js` | The seventh executor: change VUs, pause and resume a running test with `k6 scale`, `k6 pause`, `k6 resume` |
+| 23f | `tests/31-custom-metrics.js` | Counter, Gauge, Rate and Trend side by side, thresholds on each and on a tagged part |
+| 23g | `tests/32-page-load.js` | Load a page like a browser: file names from its HTML, then one by one against `http.batch` |
 | 24 | `.github/workflows/ci.yml`, `.gitlab-ci.yml` | Performance tests in CI/CD |
 | 25 | [docs/runner-sizing.md](docs/runner-sizing.md) | Choosing the machine that generates load |
 | 26 | [docs/interview-prep.md](docs/interview-prep.md) | Interview preparation |

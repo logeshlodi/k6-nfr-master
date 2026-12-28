@@ -11,9 +11,16 @@
   this repository's own collection.
 
 ### Added
-- `tests/26-batch-and-cookies.js`: load a page like a browser (file names read from the HTML, `http.batch`, cookies).
+- `tests/32-page-load.js`: load a page like a browser, its files one by one and with `http.batch`.
 - `docs/topic-finder.md`, and how to run k6 from a container in another AWS region in `docs/ci-cd.md`.
   Topics follow the Udemy course "K6- Automate Performance &Load Testing of API& Microservices"; the code and text are new.
+- Coverage round (December 2026): six lessons so the repo has an example of every common load-test feature,
+  all against the local QuickPizza. `tests/26-cookies-and-sessions.js` (cookie jar and sessions),
+  `tests/27-correlation.js` (extract from JSON, a cookie, a header and HTML with `k6/html`),
+  `tests/28-authentication.js` (Basic auth, tokens, where to log in), `tests/29-http-params.js` (every method,
+  multipart, binary, timeouts, expected statuses, `http.batch`), `tests/30-externally-controlled.js` (the seventh
+  executor, driven in CI with `k6 scale`, `k6 pause` and `k6 resume`) and `tests/31-custom-metrics.js` (Counter,
+  Gauge, Rate and Trend with thresholds).
 - `tests/23-websockets.js`: WebSockets with `k6/websockets` on QuickPizza's `/ws` broadcast:
   events, a timer instead of `sleep()`, a safety-net timeout, and a Trend for each message's
   round trip.
