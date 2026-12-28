@@ -116,6 +116,36 @@ Goal: call a service by its contract and read gRPC status codes.
 Exercise: run it with `-e PROTO=file`, then rename a field in
 `tests/data/quickpizza.proto` and see what the server does with it.
 
+## Stage 6b - Everything else a load test needs (added December 2026)
+
+**23d. Cookies and sessions** - `tests/26-cookies-and-sessions.js`
+Goal: keep a session the way a browser does.
+Exercise: set `noCookiesReset: true` in the options and explain why the second
+iteration of a VU no longer needs to log in.
+
+**23e. Correlation** - `tests/27-correlation.js`
+Goal: read ids, tokens and addresses from one answer and send them in the next.
+Exercise: hard-code the rating id instead of extracting it and run with `--vus 2`.
+Why do the checks fail?
+
+**23f. Authentication** - `tests/28-authentication.js`
+Goal: Basic auth, tokens, and where the login belongs.
+Exercise: move the login into the default function and compare `http_reqs` and
+`http_req_duration{name:login}`.
+
+**23g. Request options** - `tests/29-http-params.js`
+Goal: every method, uploads, binary answers, timeouts, expected statuses and `http.batch`.
+Exercise: remove `responseCallback` from the 404 request and read `http_req_failed`.
+
+**23h. Externally-controlled executor** - `tests/30-externally-controlled.js`
+Goal: change the load by hand while the test runs.
+Exercise: start it with `--address localhost:6565`, then `k6 scale --vus 5` and
+watch `active_vus_seen` in the summary.
+
+**23i. Custom metrics** - `tests/31-custom-metrics.js`
+Goal: choose between Counter, Gauge, Rate and Trend.
+Exercise: add a Counter for vegetarian pizzas only, with a threshold `count>0`.
+
 ## Stage 7 - Career
 
 **24. Runner sizing** - [runner-sizing.md](runner-sizing.md)
