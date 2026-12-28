@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Restored from the old version
+- `tests/08-http-get-parse-array.js` part 3: a response that is a JSON array at the root and a
+  `data` array of objects with nested number arrays, read with `JSON.parse(response.body)`, as the
+  two old mocky.io mocks did (now echoed by QuickPizza's `/api/post`, made-up names, no e-mails).
+- `tests/10-post-json-body.js` part 2: a form body (`application/x-www-form-urlencoded`), the way
+  the old Moodle framework sent its data.
+
 ### Changed
 - Shared naming convention across the learning repos: lesson file names say their topic
   (`01-first-script.js`, `03-ramp-up-down.js`, `04-post-and-delete.js`, `05b-rate-threshold.js`,
