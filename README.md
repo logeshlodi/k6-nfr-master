@@ -88,6 +88,7 @@ learn-k6-performance/
 │   ├── 23-websockets.js, 24-grpc.js   # beyond HTTP: WebSockets and gRPC
 │   ├── 25-prometheus.js        # stream results to Prometheus
 │   ├── 26-...31-*.js           # cookies, correlation, auth, request options, externally-controlled executor, custom metrics
+│   ├── 32-page-load.js         # a page and its files, one by one and in parallel
 │   ├── 99-influxdb.js          # stream results to InfluxDB / Grafana
 │   ├── promo.js                # 100-user demo run (local or cloud)
 │   └── data/                   # test data for lesson 09 (JSON, CSV), the gRPC contract (.proto)
@@ -175,12 +176,14 @@ the concept, how to run it, and what changed in the 2026 update.
 | 23d | `tests/29-http-params.js` | Every method incl. HEAD and OPTIONS, query encoding, headers, multipart upload, binary download, timeouts, expected statuses, name tags, `http.batch` |
 | 23e | `tests/30-externally-controlled.js` | The seventh executor: change VUs, pause and resume a running test with `k6 scale`, `k6 pause`, `k6 resume` |
 | 23f | `tests/31-custom-metrics.js` | Counter, Gauge, Rate and Trend side by side, thresholds on each and on a tagged part |
+| 23g | `tests/32-page-load.js` | Load a page like a browser: file names from its HTML, then one by one against `http.batch` |
 | 24 | `.github/workflows/ci.yml`, `.gitlab-ci.yml` | Performance tests in CI/CD |
 | 25 | [docs/runner-sizing.md](docs/runner-sizing.md) | Choosing the machine that generates load |
 | 26 | [docs/interview-prep.md](docs/interview-prep.md) | Interview preparation |
 
 The longer version with goals and exercises per step:
-[docs/learning-roadmap.md](docs/learning-roadmap.md).
+[docs/learning-roadmap.md](docs/learning-roadmap.md). Looking for one thing?
+[docs/topic-finder.md](docs/topic-finder.md) lists every topic and where it is.
 
 ## Running tests
 

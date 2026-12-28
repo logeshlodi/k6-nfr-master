@@ -147,6 +147,11 @@ stress testing before the load test passes; soak tests nobody watches.
 - **What is correlation?** Taking a dynamic value from one response (a token,
   an id, a CSRF value) and sending it in the next request.
 
+- **`http.batch()` or several `http.get()` calls?** batch sends them at the same
+  time, like the files of one page. Separate calls are steps a user does in turn.
+- **How does k6 handle cookies?** Each VU has a cookie jar that stores and
+  resends them; it is emptied before each iteration unless `noCookiesReset` is on.
+
 **Advanced**
 
 - **Why is setup data a copy?** setup's return value is serialized to JSON and

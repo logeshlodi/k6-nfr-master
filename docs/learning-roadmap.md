@@ -146,6 +146,10 @@ watch `active_vus_seen` in the summary.
 Goal: choose between Counter, Gauge, Rate and Trend.
 Exercise: add a Counter for vegetarian pizzas only, with a threshold `count>0`.
 
+**23j. Load a page** - `tests/32-page-load.js`
+Goal: measure what a visitor waits for, the page and all its files.
+Exercise: set `batchPerHost` to 1 and explain why the two trends are now alike.
+
 ## Stage 7 - Career
 
 **24. Runner sizing** - [runner-sizing.md](runner-sizing.md)

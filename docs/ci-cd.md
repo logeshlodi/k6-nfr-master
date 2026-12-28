@@ -70,6 +70,19 @@ pipeline {
 }
 ```
 
+## From another region: a container in the cloud
+
+To measure what users far away feel, run k6 near them. On AWS the usual steps are:
+
+1. **Image:** `FROM grafana/k6:1.8.3` plus your scripts (`COPY . /scripts`), pushed to a registry (ECR).
+2. **Task:** an ECS task on Fargate, in the region you want to test from, runs that image once.
+3. **Secrets:** the task reads tokens from Secrets Manager into environment variables; k6 reads them with `__ENV`.
+4. **Role:** the task's role may read that one secret and write logs, nothing more.
+5. **Results:** write to CloudWatch logs, or stream to Prometheus (lesson 25). The container's disk is gone afterwards.
+
+Never paste access keys into a script, an image or a document: they stay in the image's layers and in Git history.
+Not run here, because it needs an AWS account. Grafana Cloud k6 (lesson 14) does the same without the setup.
+
 ## Secrets
 
 - Never commit tokens or passwords (this repository once did - see
