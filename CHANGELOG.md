@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Interview notes (December 29, 2026)
+
+- Added "How to explain this repo in an interview" to `docs/interview-prep.md`: a two-minute
+  answer, design choices with their trade-offs, one problem solved (STAR), follow-up questions and
+  what to improve next. Linked from the README.
+
 ### Security
 - Postman lesson: an `overrides` entry in `postman/package.json` lifts `uuid`, which `@apideck/postman-to-k6`
   1.14.5 (the newest) pulls in, to the patched 11.1.1.

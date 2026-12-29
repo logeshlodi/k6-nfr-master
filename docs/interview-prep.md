@@ -7,6 +7,83 @@ with real enterprise scenarios and common mistakes.
 
 ---
 
+## How to explain this repo in an interview
+
+**Two-minute answer**
+
+"This is my k6 performance-testing repo. I wrote the first lessons in 2022
+while following the CtrlAltSkills k6 course, and modernized the repo in
+December 2026. It is a learning repo, not results from a real system. The
+stack is k6 1.8.3, with Grafana's QuickPizza demo app 0.15.32 as the system
+under test, running locally in Docker. InfluxDB, Prometheus and Grafana run
+in the same compose file for dashboards. Nothing on the internet is load
+tested. The layout has numbered lessons in `tests/`, one idea per file, from
+a five-line script to scenarios, thresholds, custom metrics, WebSockets,
+gRPC and a browser test. `framework/` is a small reusable framework, and
+`postman/` converts a Postman collection to k6. Locally I run
+`docker compose up -d` and then `k6 run` on a lesson. In GitHub Actions a smoke job
+runs every lesson for a few seconds against QuickPizza as a service
+container, a second job runs one lesson in the official `grafana/k6` image,
+and a third checks that results reach InfluxDB and Prometheus. It shows that
+I treat NFRs as pass/fail gates, not just graphs."
+
+**Design choices and why**
+
+- **A local target only** (`docker-compose.yml`, `env.js`): every lesson
+  hits QuickPizza on localhost, so no one else's system is load tested. The
+  trade-off is that the numbers say nothing about a real production system.
+- **Layers in the framework** (`framework/test-data/test-data.js`,
+  `framework/utility/rating-service.js`, `framework/tests/rating.js`):
+  where, how much, how to call each API, and what a user does are separate
+  files. For a two-request test this is overkill, as
+  `docs/enterprise-notes.md` says.
+- **Thresholds as gates** (`tests/11-threshold.js`): a breached threshold
+  makes k6 exit with 99, so CI fails without anyone reading a graph.
+- **A smoke wrapper** (`scripts/smoke.sh`): k6 exits with 0 even when a
+  script throws inside the default function, so the wrapper also fails when
+  k6 logs an error or a check fails.
+- **No secrets in the repo** (`env.example.sh`, `.env.example`): runtime
+  values come from a copied file or the environment, and the framework sends
+  the token in a header, not the URL.
+
+**One problem I solved**
+
+- **Situation:** in the old `tests/11-threshold.js` the thresholds were 1 ms
+  (`p(95)<001`) while the lesson promised 200 and 400 ms, and one metric
+  name had a space in it.
+- **Task:** make the lesson a real NFR gate that passes or fails for the
+  right reason.
+- **Action:** I set the thresholds to real values on k6's built-in metrics,
+  renamed the metric and added `abortOnFail`.
+- **Result:** the validation report lists the lesson passing locally and in
+  CI. The same review fixed bugs such as `Trend()` without `new` and an
+  empty `catch` that hid every failure (`docs/migration-notes.md`).
+
+**Follow-up questions to expect**
+
+- *Closed or open workload model?* VU-based executors wait for each
+  iteration; arrival-rate executors start iterations at a fixed rate, which
+  is closer to real traffic (`tests/12-scenarios-executors.js`,
+  `tests/15-fixed-rps.js`).
+- *How do you pass data from one request to the next?* Correlation: extract
+  it from JSON, a cookie, a header or HTML (`tests/27-correlation.js`).
+- *Does k6 fail the run when a script throws?* No, it logs the error and
+  carries on with exit code 0. That is why `scripts/smoke.sh` also fails on
+  logged errors and failed checks.
+- *Can you trust load numbers from a CI runner?* No. Shared runners are
+  noisy, so CI here is a smoke check, not a benchmark.
+- *How do you see results live?* Stream with `--out influxdb` (lesson 99) or
+  Prometheus remote write (lesson 25) and look at Grafana.
+
+**If they ask what you would improve**
+
+- Add ESLint and `@types/k6` type checks to CI.
+- Compare results between runs to catch performance regressions
+  automatically.
+- Distributed runs with the k6 Operator on Kubernetes.
+
+---
+
 ## 1. Performance testing basics (lessons 01-03)
 
 **Beginner**
