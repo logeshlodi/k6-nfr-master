@@ -312,6 +312,8 @@ intermediate and advanced questions with answers for every topic, plus real
 enterprise scenarios, common mistakes, trade-offs and official references.
 [docs/enterprise-notes.md](docs/enterprise-notes.md) explains why
 companies use each approach and when not to.
+Start with [How to explain this repo in an interview](docs/interview-prep.md#how-to-explain-this-repo-in-an-interview):
+a two-minute answer, design choices, one problem solved and follow-up questions.
 
 ## Future enhancements
 
